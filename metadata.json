@@ -1,0 +1,6 @@
+{
+  "name": "CivicMitra",
+  "description": "Civic grievance reporting, real-time complaint tracking, municipal operator triage queue, and administrative oversight console.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

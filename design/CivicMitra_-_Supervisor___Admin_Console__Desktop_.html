@@ -1,0 +1,642 @@
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicMitra - Supervisor &amp; Administrator Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Public+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary": "#ffffff",
+          "secondary-fixed": "#d5e3fd",
+          "tertiary-fixed-dim": "#68dba9",
+          "inverse-primary": "#bec6e0",
+          "surface-container": "#eceef0",
+          "on-secondary-fixed-variant": "#3a485c",
+          "surface-tint": "#565e74",
+          "on-primary-container": "#7c839b",
+          "on-primary-fixed-variant": "#3f465c",
+          "on-primary": "#ffffff",
+          "surface-dim": "#d8dadc",
+          "tertiary-container": "#002114",
+          "surface-variant": "#e0e3e5",
+          "outline": "#76777d",
+          "background": "#f7f9fb",
+          "primary-container": "#131b2e",
+          "outline-variant": "#c6c6cd",
+          "surface-bright": "#f7f9fb",
+          "inverse-on-surface": "#eff1f3",
+          "on-tertiary-fixed": "#002114",
+          "tertiary": "#000000",
+          "surface-container-high": "#e6e8ea",
+          "error": "#ba1a1a",
+          "on-background": "#191c1e",
+          "primary": "#000000",
+          "on-tertiary-container": "#069669",
+          "on-tertiary-fixed-variant": "#005137",
+          "surface": "#f7f9fb",
+          "on-primary-fixed": "#131b2e",
+          "secondary": "#515f74",
+          "on-surface-variant": "#45464d",
+          "surface-container-highest": "#e0e3e5",
+          "on-secondary-fixed": "#0d1c2f",
+          "inverse-surface": "#2d3133",
+          "secondary-container": "#d5e3fd",
+          "surface-container-lowest": "#ffffff",
+          "on-error": "#ffffff",
+          "on-tertiary": "#ffffff",
+          "error-container": "#ffdad6",
+          "on-secondary-container": "#57657b",
+          "primary-fixed-dim": "#bec6e0",
+          "surface-container-low": "#f2f4f6",
+          "primary-fixed": "#dae2fd",
+          "on-error-container": "#93000a",
+          "secondary-fixed-dim": "#b9c7e0",
+          "on-surface": "#191c1e",
+          "tertiary-fixed": "#85f8c4"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-lg": "1.5rem",
+          "space-md": "1rem",
+          "gutter": "1rem",
+          "space-sm": "0.5rem",
+          "space-xs": "0.25rem",
+          "margin": "1rem",
+          "space-xl": "2rem"
+        },
+        "fontFamily": {
+          "body-sm": ["Inter"],
+          "headline-sm": ["Public Sans"],
+          "label-md": ["Inter"],
+          "headline-lg": ["Public Sans"],
+          "body-lg": ["Inter"],
+          "label-lg": ["Inter"],
+          "headline-md": ["Public Sans"],
+          "body-md": ["Inter"],
+          "label-sm": ["Inter"]
+        },
+        "fontSize": {
+          "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+          "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+          "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+          "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+          "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+          "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+          "label-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }]
+        }
+      },
+    },
+  }
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar Component -->
+<header class="bg-surface text-primary sticky top-0 z-50 flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center space-x-space-md">
+<span class="text-headline-lg font-headline-lg font-bold text-primary tracking-tight">CivicMitra</span>
+<span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">Admin Console</span>
+</div>
+<div class="flex items-center space-x-space-md">
+<div class="relative hidden md:block">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-outline">
+<span class="material-symbols-outlined text-sm">search</span>
+</span>
+<input class="pl-9 pr-4 py-1.5 bg-surface-container rounded-xl text-body-sm border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary w-64" placeholder="Search records, staff, logs..." type="text"/>
+</div>
+<button aria-label="Notifications" class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="flex items-center space-x-space-sm pl-2 border-l border-outline-variant">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="Professional avatar portrait of a municipal administrator wearing business casual attire, neutral background, sharp focus, high-key lighting, corporate civic tech style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJomOJd0kDcnZrqu5gtSZdy6cK_k4ER09rYGrNQP7ZvQQ7dvyY5rOYPYOwQ3uQv-K0Yk1kISKrn20ut9CGKFc4q11beY3-faDHK0NzSXSUAu6b4uQ24HJiFEFuWkDkGt7bk6Kch4fEAfEqXX7ECKCrpnEqQ7sY_AOvbCin4YEoVaWpSyP0PMYNTLuZ7o-9SAd6C7WAYghnlHjC6gtranL2SwiDFTbguwPnVog_tPfd"/>
+<div class="hidden lg:block text-left">
+<div class="text-label-lg font-label-lg font-semibold leading-tight">A. Sharma</div>
+<div class="text-body-sm text-on-surface-variant leading-tight">Chief Administrator</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Layout -->
+<div class="flex-1 flex flex-col md:flex-row">
+<!-- SideNav for Desktop -->
+<aside class="hidden md:flex flex-col w-64 bg-surface border-r border-outline-variant p-space-md space-y-space-lg shrink-0">
+<div class="space-y-space-xs">
+<div class="px-3 py-2 text-label-sm font-label-sm uppercase text-outline tracking-wider">Overview</div>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-medium text-label-lg" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">report</span>
+<span>Grievances</span>
+</a>
+</div>
+<div class="space-y-space-xs">
+<div class="px-3 py-2 text-label-sm font-label-sm uppercase text-outline tracking-wider">Administration</div>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Staff &amp; Roles</span>
+</a>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">category</span>
+<span>Categories</span>
+</a>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">security</span>
+<span>Audit Logs</span>
+</a>
+</div>
+<div class="space-y-space-xs mt-auto">
+<div class="px-3 py-2 text-label-sm font-label-sm uppercase text-outline tracking-wider">System</div>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center space-x-space-md px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high text-label-lg text-error" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Canvas Content -->
+<main class="flex-1 p-space-md md:p-space-xl space-y-space-xl max-w-7xl mx-auto w-full pb-24 md:pb-space-xl">
+<!-- Header & Filter Bar -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant shadow-sm">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Municipal Oversight Console</h1>
+<p class="text-body-md text-on-surface-variant">Real-time municipal performance metrics, workload distribution, and audit verification.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center space-x-space-xs bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+<select class="bg-transparent text-label-lg font-label-lg border-none focus:ring-0 p-0 pr-6 text-on-surface">
+<option>All Zones (North/South/East)</option>
+<option>Zone A - Central Business</option>
+<option>Zone B - Residential West</option>
+<option>Zone C - Industrial East</option>
+</select>
+</div>
+<div class="flex items-center space-x-space-xs bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant">
+<span class="material-symbols-outlined text-sm text-outline">calendar_today</span>
+<select class="bg-transparent text-label-lg font-label-lg border-none focus:ring-0 p-0 pr-6 text-on-surface">
+<option>Last 30 Days</option>
+<option>Current Quarter</option>
+<option>Year to Date</option>
+<option>Custom Range</option>
+</select>
+</div>
+<button class="flex items-center space-x-space-xs bg-primary text-on-primary px-4 py-2.5 rounded-xl text-label-lg font-label-lg hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-sm">download</span>
+<span>Export Report</span>
+</button>
+</div>
+</div>
+<!-- Key Metrics Overview (Bento Grid) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric Card 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface-variant">Total Backlog</span>
+<span class="p-2 rounded-xl bg-error-container text-on-error-container material-symbols-outlined">pending_actions</span>
+</div>
+<div class="mt-space-md">
+<div class="text-headline-lg font-headline-lg text-on-surface">1,428</div>
+<div class="flex items-center space-x-space-xs mt-1 text-body-sm text-error font-medium">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span>+4.2% from last week</span>
+</div>
+</div>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface-variant">Avg. Resolution Time</span>
+<span class="p-2 rounded-xl bg-secondary-container text-on-secondary-container material-symbols-outlined">schedule</span>
+</div>
+<div class="mt-space-md">
+<div class="text-headline-lg font-headline-lg text-on-surface">36.4 hrs</div>
+<div class="flex items-center space-x-space-xs mt-1 text-body-sm text-on-tertiary-container font-medium">
+<span class="material-symbols-outlined text-sm">trending_down</span>
+<span>-8.5% faster vs target</span>
+</div>
+</div>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface-variant">SLA Compliance Rate</span>
+<span class="p-2 rounded-xl bg-tertiary-fixed-dim text-on-tertiary-fixed font-semibold material-symbols-outlined">verified</span>
+</div>
+<div class="mt-space-md">
+<div class="text-headline-lg font-headline-lg text-on-surface">94.8%</div>
+<div class="flex items-center space-x-space-xs mt-1 text-body-sm text-on-tertiary-container font-medium">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span>+1.1% improvement</span>
+</div>
+</div>
+</div>
+<!-- Metric Card 4 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface-variant">Active Field Units</span>
+<span class="p-2 rounded-xl bg-surface-container text-on-surface material-symbols-outlined">badge</span>
+</div>
+<div class="mt-space-md">
+<div class="text-headline-lg font-headline-lg text-on-surface">312 / 340</div>
+<div class="flex items-center space-x-space-xs mt-1 text-body-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span>91.7% operational capacity</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Analytics & Department Workload Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Department Workload Distribution Chart Card -->
+<div class="lg:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Department Workload Distribution</h2>
+<p class="text-body-sm text-on-surface-variant">Active tickets by municipal department and urgency ratio</p>
+</div>
+<div class="flex items-center space-x-space-sm">
+<button class="px-3 py-1 bg-surface-container rounded-xl text-label-md font-label-md text-on-surface">By Volume</button>
+<button class="px-3 py-1 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container rounded-xl">By SLA Risk</button>
+</div>
+</div>
+<!-- Simulated Chart Visual Container -->
+<div class="space-y-space-md my-space-md">
+<!-- Dept 1 -->
+<div>
+<div class="flex justify-between text-label-lg font-label-lg mb-1">
+<span>Sanitation &amp; Waste Management</span>
+<span class="font-semibold">452 tickets (32%)</span>
+</div>
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden flex">
+<div class="bg-primary h-full rounded-full" style="width: 65%;"></div>
+<div class="bg-error h-full" style="width: 15%;"></div>
+</div>
+</div>
+<!-- Dept 2 -->
+<div>
+<div class="flex justify-between text-label-lg font-label-lg mb-1">
+<span>Roads &amp; Infrastructure</span>
+<span class="font-semibold">380 tickets (27%)</span>
+</div>
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden flex">
+<div class="bg-primary h-full rounded-full" style="width: 50%;"></div>
+<div class="bg-error h-full" style="width: 25%;"></div>
+</div>
+</div>
+<!-- Dept 3 -->
+<div>
+<div class="flex justify-between text-label-lg font-label-lg mb-1">
+<span>Water &amp; Sewage Supply</span>
+<span class="font-semibold">310 tickets (22%)</span>
+</div>
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden flex">
+<div class="bg-primary h-full rounded-full" style="width: 70%;"></div>
+<div class="bg-error h-full" style="width: 10%;"></div>
+</div>
+</div>
+<!-- Dept 4 -->
+<div>
+<div class="flex justify-between text-label-lg font-label-lg mb-1">
+<span>Public Street Lighting</span>
+<span class="font-semibold">286 tickets (19%)</span>
+</div>
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden flex">
+<div class="bg-primary h-full rounded-full" style="width: 80%;"></div>
+<div class="bg-error h-full" style="width: 5%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-md border-t border-outline-variant text-body-sm text-on-surface-variant">
+<div class="flex items-center space-x-space-md">
+<span class="flex items-center space-x-space-xs"><span class="w-3 h-3 bg-primary rounded-full"></span><span>On Track</span></span>
+<span class="flex items-center space-x-space-xs"><span class="w-3 h-3 bg-error rounded-full"></span><span>SLA Breach Risk</span></span>
+</div>
+<a class="text-primary font-medium hover:underline flex items-center space-x-1" href="#"><span>Detailed breakdown</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</div>
+<!-- Quick Actions & System Status Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-1">Quick Administrative Actions</h2>
+<p class="text-body-sm text-on-surface-variant mb-space-md">Execute rapid role escalations and broadcast alerts.</p>
+<div class="space-y-space-sm">
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant text-left transition-all">
+<div class="flex items-center space-x-space-md">
+<span class="material-symbols-outlined text-primary">person_add</span>
+<div>
+<div class="text-label-lg font-label-lg font-semibold">Provision Staff Account</div>
+<div class="text-body-sm text-on-surface-variant">Add zone inspector or sub-editor</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant text-left transition-all">
+<div class="flex items-center space-x-space-md">
+<span class="material-symbols-outlined text-primary">campaign</span>
+<div>
+<div class="text-label-lg font-label-lg font-semibold">Broadcast Emergency Notice</div>
+<div class="text-body-sm text-on-surface-variant">Push warning to citizen app users</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant text-left transition-all">
+<div class="flex items-center space-x-space-md">
+<span class="material-symbols-outlined text-primary">rule</span>
+<div>
+<div class="text-label-lg font-label-lg font-semibold">Configure SLA Thresholds</div>
+<div class="text-body-sm text-on-surface-variant">Adjust category resolution times</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="mt-space-lg p-3 bg-primary-container text-on-primary rounded-xl flex items-center justify-between">
+<div class="flex items-center space-x-space-md">
+<span class="material-symbols-outlined text-tertiary-fixed">shield</span>
+<div>
+<div class="text-label-lg font-label-lg font-bold text-inverse-primary">Security Integrity</div>
+<div class="text-body-sm text-outline-variant">System encrypted &amp; backups verified</div>
+</div>
+</div>
+<span class="px-2.5 py-1 bg-tertiary-container text-on-tertiary-container rounded-xl text-label-sm font-label-sm font-bold">SECURE</span>
+</div>
+</div>
+</div>
+<!-- Staff Role & Category Management Table -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="p-space-lg border-b border-outline-variant flex flex-col md:flex-row md:items-center md:justify-between gap-space-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Staff Roles &amp; Category Directory</h2>
+<p class="text-body-sm text-on-surface-variant">Manage municipal operators, zone assignees, and grievance category mappings.</p>
+</div>
+<div class="flex items-center space-x-space-sm">
+<div class="relative">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-outline">
+<span class="material-symbols-outlined text-sm">search</span>
+</span>
+<input class="pl-9 pr-4 py-1.5 bg-surface-container rounded-xl text-body-sm border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary w-56" placeholder="Filter staff or category..." type="text"/>
+</div>
+<button class="flex items-center space-x-space-xs bg-surface-container hover:bg-surface-container-high px-3 py-2 rounded-xl text-label-lg font-label-lg text-on-surface">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+<span>Filter Roles</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-label-lg font-label-lg text-on-surface-variant border-b border-outline-variant">
+<th class="py-3 px-4 font-semibold">Staff Member</th>
+<th class="py-3 px-4 font-semibold">Role &amp; Access Level</th>
+<th class="py-3 px-4 font-semibold">Assigned Zone / Dept</th>
+<th class="py-3 px-4 font-semibold">Active Load</th>
+<th class="py-3 px-4 font-semibold">Status</th>
+<th class="py-3 px-4 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md text-on-surface">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-4 flex items-center space-x-space-md">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Rajesh Kumar, municipal zone supervisor, professional attire, clear lighting, office backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVDhfr_7ia_r40Xw5-gADU-NhjK87JYabrYF1RDxprVJej__2TSglUCXgPgJpLTUUmlGfca6JVlNSg_3rQn2yTVdnykazHJEk8y1q1ph9huth9wDUI_re5tIamO_QnT37-7evqY69RNCjEP34jUE6cXhNK0XLbpOL1LiVCUU8nwAHd6Pc3l-ngpBHtcN8naj41DdMD6i6nBbWRaqjntKlPyKjhdDywt0nM78faOdmt"/>
+<div>
+<div class="font-semibold text-label-lg">Rajesh Kumar</div>
+<div class="text-body-sm text-on-surface-variant">rajesh.kumar@civicmitra.gov</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-primary-container text-inverse-primary font-medium">Zone Supervisor</span>
+</td>
+<td class="py-3.5 px-4">Zone A - Sanitation</td>
+<td class="py-3.5 px-4 font-semibold">42 tickets</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-medium text-label-md">
+<span class="w-2 h-2 bg-on-tertiary-container rounded-full"></span>
+<span>Active Now</span>
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button aria-label="Edit staff member" class="p-1.5 hover:bg-surface-container rounded-xl text-on-surface-variant"><span class="material-symbols-outlined text-sm">edit</span></button>
+<button aria-label="Revoke permissions" class="p-1.5 hover:bg-surface-container rounded-xl text-error"><span class="material-symbols-outlined text-sm">block</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-4 flex items-center space-x-space-md">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Priya Nair, civil engineer inspector, wearing hard hat and safety vest in municipal office setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZrAiXXjxDNM_iPp9fInCXdN13ru3ca-LKWFg8xsiB-drOKB2larqq1RrZGm2GbNMXuJZuUhfx1vwocVXG26yJOZbIj-XrKZXk7yczHIBNRb9ZCVXq65c0pLi69L_bIyFVZeZvGAXwgpf7wHESjsKRCxe55hfEZwhaz8nM90mDzg_xROvu-l1zbtdeB5_CbZioYCJS2CV-SAkONZ3_SEzY5Fg26feDEBWPhZo2eUbb"/>
+<div>
+<div class="font-semibold text-label-lg">Priya Nair</div>
+<div class="text-body-sm text-on-surface-variant">priya.nair@civicmitra.gov</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-secondary-container text-on-secondary-container font-medium">Lead Inspector</span>
+</td>
+<td class="py-3.5 px-4">Zone B - Infrastructure</td>
+<td class="py-3.5 px-4 font-semibold">28 tickets</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-medium text-label-md">
+<span class="w-2 h-2 bg-on-tertiary-container rounded-full"></span>
+<span>Active Now</span>
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button aria-label="Edit staff member" class="p-1.5 hover:bg-surface-container rounded-xl text-on-surface-variant"><span class="material-symbols-outlined text-sm">edit</span></button>
+<button aria-label="Revoke permissions" class="p-1.5 hover:bg-surface-container rounded-xl text-error"><span class="material-symbols-outlined text-sm">block</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-4 flex items-center space-x-space-md">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Vikram Singh, waterworks supervisor, professional municipal uniform, warm indoor lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAK4U5cZMMLgU3_HXATI1k-_L5x8oGdBW0wHYKmqTTyi3DGhTXwWPPdqTTqqUX-vV0Ck7h7jUoSzV-fHO1VmRdGiEaARcfpXLe-P92-Mz70Wbne_Xfsd12hCzS04QMB6O9ARtzlwwv-RljIZ9VGTaUbc6xTB8COU5iU-vOu6XnzEhVE2YjRUtV23GXi9qzVG0mCXsKdy-z1khgn7MKbKkXUwSXYYOUphClonc1axDo"/>
+<div>
+<div class="font-semibold text-label-lg">Vikram Singh</div>
+<div class="text-body-sm text-on-surface-variant">vikram.singh@civicmitra.gov</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-secondary-container text-on-secondary-container font-medium">Department Head</span>
+</td>
+<td class="py-3.5 px-4">Zone C - Water Works</td>
+<td class="py-3.5 px-4 font-semibold">64 tickets</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center space-x-1 text-outline font-medium text-label-md">
+<span class="w-2 h-2 bg-outline rounded-full"></span>
+<span>Away</span>
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button aria-label="Edit staff member" class="p-1.5 hover:bg-surface-container rounded-xl text-on-surface-variant"><span class="material-symbols-outlined text-sm">edit</span></button>
+<button aria-label="Revoke permissions" class="p-1.5 hover:bg-surface-container rounded-xl text-error"><span class="material-symbols-outlined text-sm">block</span></button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-4 flex items-center space-x-space-md">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Ananya Gupta, electrical grid supervisor, professional corporate attire, clear focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZvT9vtTwXhpy-snHzklxnKvkTQBzv5sCbR9FnonkjS8d-7-bP5eM0UxgDQ-1vBJ-BJZlWRsXyF6XMph9pgvOtFE2iX-HFRkZgQJOCVtcolvOemJ24R3iuCymlWToIv_Ppu_Z5KCVPYLyTTVHyH0ZeQY0Klzv9HE7xUzy9fjqe_-sMhtuiSySSl5s44ZwBs78YfVNtmaV0tQEsWk1kgkX2Vk9YNxNkWLivJIdAC4lE"/>
+<div>
+<div class="font-semibold text-label-lg">Ananya Gupta</div>
+<div class="text-body-sm text-on-surface-variant">ananya.gupta@civicmitra.gov</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-primary-container text-inverse-primary font-medium">Zone Supervisor</span>
+</td>
+<td class="py-3.5 px-4">Zone A - Street Lighting</td>
+<td class="py-3.5 px-4 font-semibold">19 tickets</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-medium text-label-md">
+<span class="w-2 h-2 bg-on-tertiary-container rounded-full"></span>
+<span>Active Now</span>
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button aria-label="Edit staff member" class="p-1.5 hover:bg-surface-container rounded-xl text-on-surface-variant"><span class="material-symbols-outlined text-sm">edit</span></button>
+<button aria-label="Revoke permissions" class="p-1.5 hover:bg-surface-container rounded-xl text-error"><span class="material-symbols-outlined text-sm">block</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-space-md border-t border-outline-variant flex items-center justify-between text-body-sm text-on-surface-variant bg-surface-container-low">
+<span>Showing 4 of 48 total administrative staff</span>
+<div class="flex items-center space-x-space-sm">
+<button class="px-3 py-1 bg-surface-container rounded-xl text-on-surface disabled:opacity-50">Previous</button>
+<span class="font-semibold text-on-surface">Page 1 of 12</span>
+<button class="px-3 py-1 bg-surface-container rounded-xl text-on-surface hover:bg-surface-container-high">Next</button>
+</div>
+</div>
+</div>
+<!-- Secure Audit Log Viewer Component -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="p-space-lg border-b border-outline-variant flex flex-col md:flex-row md:items-center md:justify-between gap-space-md">
+<div class="flex items-center space-x-space-md">
+<span class="p-2.5 rounded-xl bg-primary-container text-inverse-primary material-symbols-outlined">security</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Secure Audit Log Viewer</h2>
+<p class="text-body-sm text-on-surface-variant">Immutable system logs tracking sensitive administrative actions and permission changes.</p>
+</div>
+</div>
+<div class="flex items-center space-x-space-sm">
+<span class="inline-flex items-center px-3 py-1.5 rounded-xl text-label-sm font-label-sm bg-tertiary-fixed-dim text-on-tertiary-fixed font-bold">LIVE STREAMING</span>
+<button class="flex items-center space-x-space-xs bg-surface-container hover:bg-surface-container-high px-3 py-2 rounded-xl text-label-lg font-label-lg text-on-surface">
+<span class="material-symbols-outlined text-sm">filter_alt</span>
+<span>Filter Logs</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse font-mono text-body-sm">
+<thead>
+<tr class="bg-surface-container-low text-label-sm font-label-sm uppercase tracking-wider text-outline border-b border-outline-variant font-sans">
+<th class="py-3 px-4">Timestamp (UTC)</th>
+<th class="py-3 px-4">Actor</th>
+<th class="py-3 px-4">Action Type</th>
+<th class="py-3 px-4">Target Entity</th>
+<th class="py-3 px-4">IP Address / Node</th>
+<th class="py-3 px-4 text-right font-sans">Verification</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-on-surface">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3 px-4 text-outline">2023-10-24 14:22:05</td>
+<td class="py-3 px-4 font-semibold text-on-surface">A. Sharma (Admin)</td>
+<td class="py-3 px-4 text-on-secondary-container font-semibold">ROLE_PERMISSION_UPDATE</td>
+<td class="py-3 px-4">Staff ID #104 (Rajesh Kumar)</td>
+<td class="py-3 px-4 text-outline">192.168.10.45 (Gov-VPC)</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-sans font-medium text-label-sm bg-tertiary-container px-2 py-0.5 rounded-xl">
+<span class="material-symbols-outlined text-xs">verified</span>
+<span>HASH_MATCH</span>
+</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3 px-4 text-outline">2023-10-24 13:50:12</td>
+<td class="py-3 px-4 font-semibold text-on-surface">System Guard</td>
+<td class="py-3 px-4 text-error font-semibold">SLA_BREACH_OVERRIDE</td>
+<td class="py-3 px-4">Grievance #CM-89211</td>
+<td class="py-3 px-4 text-outline">Internal Cron Daemon</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-sans font-medium text-label-sm bg-tertiary-container px-2 py-0.5 rounded-xl">
+<span class="material-symbols-outlined text-xs">verified</span>
+<span>HASH_MATCH</span>
+</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3 px-4 text-outline">2023-10-24 11:15:40</td>
+<td class="py-3 px-4 font-semibold text-on-surface">V. Singh (Supervisor)</td>
+<td class="py-3 px-4 text-on-secondary-container font-semibold">CATEGORY_THRESHOLD_MOD</td>
+<td class="py-3 px-4">Water &amp; Sewage SLA (+4h)</td>
+<td class="py-3 px-4 text-outline">192.168.12.88 (Zone-C)</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-sans font-medium text-label-sm bg-tertiary-container px-2 py-0.5 rounded-xl">
+<span class="material-symbols-outlined text-xs">verified</span>
+<span>HASH_MATCH</span>
+</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3 px-4 text-outline">2023-10-24 09:04:18</td>
+<td class="py-3 px-4 font-semibold text-on-surface">A. Sharma (Admin)</td>
+<td class="py-3 px-4 text-on-secondary-container font-semibold">STAFF_ACCOUNT_PROVISION</td>
+<td class="py-3 px-4">New Inspector ID #112</td>
+<td class="py-3 px-4 text-outline">192.168.10.45 (Gov-VPC)</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center space-x-1 text-on-tertiary-container font-sans font-medium text-label-sm bg-tertiary-container px-2 py-0.5 rounded-xl">
+<span class="material-symbols-outlined text-xs">verified</span>
+<span>HASH_MATCH</span>
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-space-md border-t border-outline-variant flex items-center justify-between text-body-sm text-on-surface-variant bg-surface-container-low font-sans">
+<span>Cryptographic ledger verified via SHA-256 blockchain audit node.</span>
+<a class="text-primary font-medium hover:underline flex items-center space-x-1" href="#"><span>Download full secure audit dump</span><span class="material-symbols-outlined text-sm">open_in_new</span></a>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar for Mobile Viewports -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface dark:bg-surface-container md:hidden shadow-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5" href="#">
+<span class="material-symbols-outlined">report</span>
+<span class="text-label-sm font-label-sm mt-0.5">Report</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5" href="#">
+<span class="material-symbols-outlined">timeline</span>
+<span class="text-label-sm font-label-sm mt-0.5">Track</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-xl px-3 py-1.5" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profile</span>
+</a>
+</nav>
+</body></html>

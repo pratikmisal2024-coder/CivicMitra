@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicMitra - Report New Issue</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Public+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#d5e3fd",
+            "tertiary-fixed-dim": "#68dba9",
+            "inverse-primary": "#bec6e0",
+            "surface-container": "#eceef0",
+            "on-secondary-fixed-variant": "#3a485c",
+            "surface-tint": "#565e74",
+            "on-primary-container": "#7c839b",
+            "on-primary-fixed-variant": "#3f465c",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "tertiary-container": "#002114",
+            "surface-variant": "#e0e3e5",
+            "outline": "#76777d",
+            "background": "#f7f9fb",
+            "primary-container": "#131b2e",
+            "outline-variant": "#c6c6cd",
+            "surface-bright": "#f7f9fb",
+            "inverse-on-surface": "#eff1f3",
+            "on-tertiary-fixed": "#002114",
+            "tertiary": "#000000",
+            "surface-container-high": "#e6e8ea",
+            "error": "#ba1a1a",
+            "on-background": "#191c1e",
+            "primary": "#000000",
+            "on-tertiary-container": "#069669",
+            "on-tertiary-fixed-variant": "#005137",
+            "surface": "#f7f9fb",
+            "on-primary-fixed": "#131b2e",
+            "secondary": "#515f74",
+            "on-surface-variant": "#45464d",
+            "surface-container-highest": "#e0e3e5",
+            "on-secondary-fixed": "#0d1c2f",
+            "inverse-surface": "#2d3133",
+            "secondary-container": "#d5e3fd",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-secondary-container": "#57657b",
+            "primary-fixed-dim": "#bec6e0",
+            "surface-container-low": "#f2f4f6",
+            "primary-fixed": "#dae2fd",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#b9c7e0",
+            "on-surface": "#191c1e",
+            "tertiary-fixed": "#85f8c4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-sm": ["Public Sans"],
+            "label-md": ["Inter"],
+            "headline-lg": ["Public Sans"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Public Sans"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-4 h-16 bg-surface dark:bg-surface-container">
+<div class="flex items-center space-x-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-label-lg shadow-sm" data-alt="User profile avatar showing a professional minimalist headshot with neutral lighting and institutional dark background tones for a civic application identity.">
+        CM
+      </div>
+<h1 class="text-headline-sm-mobile font-headline-sm font-bold text-primary dark:text-on-surface">CivicMitra</h1>
+</div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-all duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-xl mx-auto px-4 py-space-md space-y-space-lg">
+<!-- Screen Header -->
+<div class="space-y-space-xs">
+<h2 class="text-headline-md font-headline-md text-on-surface">Report New Issue</h2>
+<p class="text-body-md font-body-md text-on-surface-variant">Submit municipal grievances securely and track resolution progress in real time.</p>
+</div>
+<!-- Form Start -->
+<form class="space-y-space-lg" onsubmit="event.preventDefault(); alert('Complaint submitted successfully!');">
+<!-- Step 1: Category Selector -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<label class="text-label-lg font-label-lg text-on-surface flex items-center space-x-2">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-body-sm">1</span>
+<span>Select Category</span>
+</label>
+<span class="text-label-sm font-label-sm text-error">Required</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<label class="cursor-pointer flex items-center space-x-3 p-space-sm rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all">
+<input class="text-primary focus:ring-primary" name="category" required="" type="radio" value="Water"/>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">water_drop</span>
+<span class="text-body-md font-body-md text-on-surface">Water</span>
+</div>
+</label>
+<label class="cursor-pointer flex items-center space-x-3 p-space-sm rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all">
+<input class="text-primary focus:ring-primary" name="category" type="radio" value="Roads"/>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">add_road</span>
+<span class="text-body-md font-body-md text-on-surface">Roads</span>
+</div>
+</label>
+<label class="cursor-pointer flex items-center space-x-3 p-space-sm rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all">
+<input class="text-primary focus:ring-primary" name="category" type="radio" value="Electricity"/>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">bolt</span>
+<span class="text-body-md font-body-md text-on-surface">Electricity</span>
+</div>
+</label>
+<label class="cursor-pointer flex items-center space-x-3 p-space-sm rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all">
+<input class="text-primary focus:ring-primary" name="category" type="radio" value="Cleanliness"/>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">cleaning_services</span>
+<span class="text-body-md font-body-md text-on-surface">Cleanliness</span>
+</div>
+</label>
+<label class="cursor-pointer flex items-center space-x-3 p-space-sm rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all col-span-2">
+<input class="text-primary focus:ring-primary" name="category" type="radio" value="Public Property"/>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">apartment</span>
+<span class="text-body-md font-body-md text-on-surface">Public Property</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Step 2: Detailed Description -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<label class="text-label-lg font-label-lg text-on-surface flex items-center space-x-2" for="description">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-body-sm">2</span>
+<span>Detailed Description</span>
+</label>
+<span class="text-label-sm font-label-sm text-on-surface-variant" id="char-count">0 / 500</span>
+</div>
+<textarea class="w-full rounded-lg border-outline-variant bg-surface-container-low text-on-background p-space-sm text-body-md focus:border-primary focus:ring-primary transition-all resize-none" id="description" maxlength="500" oninput="document.getElementById('char-count').innerText = this.value.length + ' / 500'" placeholder="Provide clear context, landmark references, or severity of the issue..." rows="4"></textarea>
+</div>
+<!-- Step 3: Location Input -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<label class="text-label-lg font-label-lg text-on-surface flex items-center space-x-2">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-body-sm">3</span>
+<span>Location Information</span>
+</label>
+<button class="flex items-center space-x-1 text-label-md font-label-md text-primary bg-secondary-container px-3 py-1.5 rounded-xl hover:bg-secondary-fixed transition-all" onclick="navigator.geolocation ? navigator.geolocation.getCurrentPosition(() =&gt; alert('GPS location captured successfully!')) : alert('Geolocation not supported');" type="button">
+<span class="material-symbols-outlined text-sm">my_location</span>
+<span>Auto-Detect GPS</span>
+</button>
+</div>
+<div class="space-y-space-sm">
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-low text-on-background p-space-sm text-body-md focus:border-primary focus:ring-primary transition-all" placeholder="Enter street address, landmark or area..." type="text"/>
+<div class="w-full h-32 rounded-lg bg-cover bg-center border border-outline-variant relative overflow-hidden" data-alt="An overhead digital map view centered on an urban neighborhood with clean vector roads, geographic map grids, and a highlighted pin indicating the precise complaint location in professional slate and navy tones." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBvibZlPN4VjgzK5gWkv6LqQ9ZXXthHiKhWQVQglbQSJVW930IVEwB2gyXnjbPLuG6dREJt9bLCF3pbz8izV47qBrgJ2kz4ukZGHDu_hdNIUqTVB6eqs0Gf3zGb2_cZBImh1-4fcRVsgwH3koDSwk3ZJDeEX5R3CNetbLi4vljDwa8eVWDYUde5j9_g2QMe-XGYVgQSbHyLVKsy1ItkeTGtij2k559kuoYNOJHLZ-m8')">
+<div class="absolute inset-0 bg-primary-container/10 flex items-center justify-center">
+<span class="bg-surface px-3 py-1 rounded-full text-label-md font-label-md shadow-md text-on-surface flex items-center space-x-1">
+<span class="material-symbols-outlined text-sm text-error">location_on</span>
+<span>Pin Dropped at Current Region</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 4: Optional Photo/Evidence Upload -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<label class="text-label-lg font-label-lg text-on-surface flex items-center space-x-2">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-body-sm">4</span>
+<span>Photo / Evidence (Optional)</span>
+</label>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Max 3 files</span>
+</div>
+<label class="border-2 border-dashed border-outline-variant rounded-xl p-space-lg flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container-low transition-all text-center group">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container mb-space-sm group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined">add_a_photo</span>
+</div>
+<span class="text-label-lg font-label-lg text-on-surface">Tap to upload or drag &amp; drop</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant mt-1">SVG, PNG, JPG or MP4 up to 10MB</span>
+<input accept="image/*,video/*" class="hidden" multiple="" type="file"/>
+</label>
+</div>
+<!-- Step 5: Privacy Notice Reminder -->
+<div class="bg-secondary-container/40 border border-secondary-fixed rounded-xl p-space-md flex items-start space-x-space-md">
+<span class="material-symbols-outlined text-secondary mt-0.5">verified_user</span>
+<div class="space-y-1">
+<h4 class="text-label-lg font-label-lg text-on-secondary-fixed">Privacy Notice Reminder</h4>
+<p class="text-body-sm font-body-sm text-on-secondary-fixed-variant">Your personal contact details remain confidential with municipal authorities and are only used for official grievance verification updates.</p>
+</div>
+</div>
+<!-- Submit Action -->
+<button class="w-full bg-primary-container text-on-primary py-space-md rounded-xl font-label-lg text-label-lg shadow-md hover:opacity-95 active:scale-98 transition-all duration-200 flex items-center justify-center space-x-2" type="submit">
+<span class="material-symbols-outlined">send</span>
+<span>Submit Complaint</span>
+</button>
+</form>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface dark:bg-surface-container shadow-lg dark:shadow-none">
+<!-- Inactive Item: Home -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-sm font-label-sm mt-1">Home</span>
+</a>
+<!-- Active Item: Report -->
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-xl px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-inverse-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span class="text-label-sm font-label-sm mt-1">Report</span>
+</a>
+<!-- Inactive Item: Track -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined">timeline</span>
+<span class="text-label-sm font-label-sm mt-1">Track</span>
+</a>
+<!-- Inactive Item: Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container-high dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200 rounded-xl" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-label-sm font-label-sm mt-1">Profile</span>
+</a>
+</nav>
+</body></html>
