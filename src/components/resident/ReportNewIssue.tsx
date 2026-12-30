@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ASSETS } from '../../data/seedData';
+import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { IssueCategory } from '../../types/civic';
 import { SafeImage } from '../CommonUI';
 
@@ -13,6 +15,8 @@ const CATEGORIES: Array<{ value: IssueCategory; icon: string; spanFull?: boolean
 ];
 
 export const ReportNewIssue: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const { t, tCategory } = useLanguage();
   const {
     preselectedCategory,
     setPreselectedCategory,
@@ -97,6 +101,7 @@ export const ReportNewIssue: React.FC = () => {
       description,
       location,
       evidenceImage: uploadedFiles[0]?.dataUrl,
+      submittedBy: authUser?.fullName || 'Citizen',
     });
     setPreselectedCategory(null);
     setDescription('');
@@ -111,11 +116,9 @@ export const ReportNewIssue: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="space-y-1">
           <h2 className="text-[22px] leading-7 font-semibold font-display text-on-surface">
-            Report New Issue
+            {t('reportNewIssue')}
           </h2>
-          <p className="text-sm text-on-surface-variant">
-            Submit municipal grievances securely and track resolution progress in real time.
-          </p>
+          <p className="text-sm text-on-surface-variant">{t('reportSubtitle')}</p>
         </div>
         <button
           type="button"
@@ -123,7 +126,7 @@ export const ReportNewIssue: React.FC = () => {
           className="self-start text-xs font-medium text-on-surface-variant hover:text-primary flex items-center gap-1 cursor-pointer"
         >
           <span className="material-symbols-outlined text-base">arrow_back</span>
-          <span>Back to Dashboard</span>
+          <span>{t('backToDashboard')}</span>
         </button>
       </div>
 
@@ -136,9 +139,9 @@ export const ReportNewIssue: React.FC = () => {
               <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs font-semibold tabular-nums">
                 1
               </span>
-              <span>Select Category</span>
+              <span>{t('stepSelectCategory')}</span>
             </label>
-            <span className="text-[11px] font-medium text-error">Required</span>
+            <span className="text-[11px] font-medium text-error">{t('required')}</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {CATEGORIES.map((item) => {
@@ -166,7 +169,7 @@ export const ReportNewIssue: React.FC = () => {
                     <span className="material-symbols-outlined text-secondary text-[20px]">
                       {item.icon}
                     </span>
-                    <span className="text-sm">{item.value}</span>
+                    <span className="text-sm">{tCategory(item.value)}</span>
                   </div>
                 </label>
               );
@@ -184,7 +187,7 @@ export const ReportNewIssue: React.FC = () => {
               <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs font-semibold tabular-nums">
                 2
               </span>
-              <span>Detailed Description</span>
+              <span>{t('stepDescription')}</span>
             </label>
             <span className="text-[11px] font-mono text-on-surface-variant tabular-nums">
               {description.length} / 500
@@ -195,7 +198,7 @@ export const ReportNewIssue: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={100}
-            placeholder="Short issue headline (optional, e.g. Broken main supply valve)"
+            placeholder={t('headlinePlaceholder')}
             className="w-full rounded-lg border border-outline-variant bg-surface-container-low text-on-background p-3 text-sm focus:border-primary focus:outline-none"
           />
           <textarea
@@ -204,7 +207,7 @@ export const ReportNewIssue: React.FC = () => {
             maxLength={500}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Provide clear context, landmark references, or severity of the issue..."
+            placeholder={t('descriptionPlaceholder')}
             className="w-full rounded-lg border border-outline-variant bg-surface-container-low text-on-background p-3 text-sm focus:border-primary focus:outline-none resize-none"
           />
         </div>
@@ -216,7 +219,7 @@ export const ReportNewIssue: React.FC = () => {
               <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs font-semibold tabular-nums">
                 3
               </span>
-              <span>Location Information</span>
+              <span>{t('stepLocation')}</span>
             </label>
             <button
               type="button"
@@ -225,7 +228,7 @@ export const ReportNewIssue: React.FC = () => {
               className="flex items-center gap-1.5 text-xs font-medium text-primary bg-secondary-container px-3 py-1.5 rounded-xl hover:bg-secondary-fixed transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-sm">my_location</span>
-              <span>{detectingGps ? 'Detecting...' : 'Auto-Detect GPS'}</span>
+              <span>{detectingGps ? t('detecting') : t('autoDetectGps')}</span>
             </button>
           </div>
           <div className="space-y-3">
@@ -233,7 +236,7 @@ export const ReportNewIssue: React.FC = () => {
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Enter street address, landmark or area..."
+              placeholder={t('locationPlaceholder')}
               className="w-full rounded-lg border border-outline-variant bg-surface-container-low text-on-background p-3 text-sm focus:border-primary focus:outline-none"
             />
             <div className="w-full h-36 rounded-lg border border-outline-variant relative overflow-hidden">
@@ -259,7 +262,7 @@ export const ReportNewIssue: React.FC = () => {
               <span className="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs font-semibold tabular-nums">
                 4
               </span>
-              <span>Photo / Evidence (Optional)</span>
+              <span>{t('stepEvidence')}</span>
             </label>
             <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
               {uploadedFiles.length} / 3 files
@@ -270,9 +273,7 @@ export const ReportNewIssue: React.FC = () => {
             <div className="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container mb-2 group-hover:scale-105 transition-transform">
               <span className="material-symbols-outlined">add_a_photo</span>
             </div>
-            <span className="text-sm font-medium text-on-surface">
-              Tap to upload or drag &amp; drop
-            </span>
+            <span className="text-sm font-medium text-on-surface">{t('uploadHint')}</span>
             <span className="text-xs text-on-surface-variant mt-1">
               SVG, PNG, JPG up to 10MB
             </span>
@@ -319,11 +320,10 @@ export const ReportNewIssue: React.FC = () => {
           <span className="material-symbols-outlined text-secondary mt-0.5">verified_user</span>
           <div className="space-y-1">
             <h4 className="text-sm font-semibold text-on-secondary-fixed">
-              Privacy Notice Reminder
+              {t('privacyNoticeTitle')}
             </h4>
             <p className="text-xs text-on-secondary-fixed-variant leading-relaxed">
-              Your personal contact details remain confidential with municipal authorities and are
-              only used for official grievance verification updates.
+              {t('privacyNoticeBody')}
             </p>
           </div>
         </div>
@@ -334,7 +334,7 @@ export const ReportNewIssue: React.FC = () => {
           className="w-full bg-primary-container text-on-primary py-4 rounded-xl text-sm font-semibold shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <span className="material-symbols-outlined">send</span>
-          <span>Submit Complaint</span>
+          <span>{t('submitComplaint')}</span>
         </button>
       </form>
     </div>

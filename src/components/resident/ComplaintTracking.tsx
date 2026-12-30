@@ -1,8 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { SafeImage, StatusLabel } from '../CommonUI';
 
 export const ComplaintTracking: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const { t, tCategory, tDepartment } = useLanguage();
   const {
     complaints,
     selectedComplaintId,
@@ -18,10 +22,15 @@ export const ComplaintTracking: React.FC = () => {
   const [additionalInfoText, setAdditionalInfoText] = useState('');
 
   const citizenComplaints = useMemo(() => {
+    const myName = authUser?.fullName?.trim();
     return complaints.filter(
-      (c) => c.submittedBy === 'Rajesh Kumar' || c.id === selectedComplaintId
+      (c) =>
+        (myName ? c.submittedBy === myName : false) ||
+        c.submittedBy === 'Rajesh Kumar' ||
+        c.id.startsWith('#CM-8') ||
+        c.id === selectedComplaintId
     );
-  }, [complaints, selectedComplaintId]);
+  }, [complaints, selectedComplaintId, authUser?.fullName]);
 
   const complaint =
     complaints.find((c) => c.id === selectedComplaintId) ||
@@ -31,13 +40,13 @@ export const ComplaintTracking: React.FC = () => {
   if (!complaint) {
     return (
       <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 text-center">
-        <p className="text-sm text-on-surface-variant">No complaints found to track.</p>
+        <p className="text-sm text-on-surface-variant">{t('noComplaintsToTrack')}</p>
         <button
           type="button"
           onClick={() => setResidentTab('report')}
           className="mt-4 px-4 py-2 bg-primary text-on-primary rounded-xl text-xs font-semibold cursor-pointer"
         >
-          Report First Issue
+          {t('reportFirstIssue')}
         </button>
       </div>
     );
@@ -83,7 +92,7 @@ export const ComplaintTracking: React.FC = () => {
           className="text-xs font-medium text-on-surface-variant hover:text-primary flex items-center gap-1 cursor-pointer"
         >
           <span className="material-symbols-outlined text-base">arrow_back</span>
-          <span>Dashboard</span>
+          <span>{t('dashboard')}</span>
         </button>
       </div>
 
@@ -95,7 +104,7 @@ export const ComplaintTracking: React.FC = () => {
             <div className="flex justify-between items-start gap-3">
               <div>
                 <span className="text-[11px] font-medium text-on-surface-variant block">
-                  Reference ID
+                  {t('referenceId')}
                 </span>
                 <h1 className="font-display text-[22px] leading-7 font-semibold text-on-surface font-mono tabular-nums mt-0.5">
                   {complaint.id}
@@ -106,9 +115,13 @@ export const ComplaintTracking: React.FC = () => {
 
             <div className="border-t border-outline-variant pt-3 space-y-2">
               <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
-                <span>Category: {complaint.category}</span>
+                <span>
+                  {t('categoryLabel')}: {tCategory(complaint.category)}
+                </span>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">Submitted: {complaint.submittedAt}</span>
+                <span className="tabular-nums">
+                  {t('submittedLabel')}: {complaint.submittedAt}
+                </span>
               </div>
               <h2 className="text-base font-bold text-on-surface">{complaint.title}</h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
@@ -140,10 +153,10 @@ export const ComplaintTracking: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-on-surface truncate">
-                    {complaint.department}
+                    {tDepartment(complaint.department)}
                   </h2>
                   <p className="text-xs text-on-surface-variant truncate">
-                    Assigned Officer: {complaint.assignedOfficer}
+                    {t('assignedOfficer')}: {complaint.assignedOfficer}
                   </p>
                 </div>
               </div>
@@ -178,8 +191,8 @@ export const ComplaintTracking: React.FC = () => {
                 <div className="space-y-1">
                   <h4 className="text-sm font-semibold text-on-error-container">
                     {complaint.clarificationRequest.citizenResponse
-                      ? 'Clarification Submitted'
-                      : 'Clarification Requested'}
+                      ? t('clarificationSubmitted')
+                      : t('clarificationRequested')}
                   </h4>
                   <p className="text-xs text-on-surface-variant leading-relaxed">
                     {complaint.clarificationRequest.officerName} requested: &ldquo;
@@ -187,7 +200,7 @@ export const ComplaintTracking: React.FC = () => {
                   </p>
                   {complaint.clarificationRequest.citizenResponse && (
                     <div className="mt-2 p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs text-on-surface">
-                      <span className="font-semibold">Your response: </span>
+                      <span className="font-semibold">{t('yourResponse')}: </span>
                       {complaint.clarificationRequest.citizenResponse}
                     </div>
                   )}
@@ -204,7 +217,7 @@ export const ComplaintTracking: React.FC = () => {
               className="w-full bg-primary-container text-on-primary text-sm font-medium py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-sm cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]">add_comment</span>
-              <span>Provide Additional Info</span>
+              <span>{t('provideAdditionalInfo')}</span>
             </button>
             <button
               type="button"
@@ -218,9 +231,7 @@ export const ComplaintTracking: React.FC = () => {
             >
               <span className="material-symbols-outlined text-[20px]">check_circle</span>
               <span>
-                {complaint.status === 'Resolved'
-                  ? 'Marked Satisfactory & Closed'
-                  : 'Mark Satisfactory / Close'}
+                {complaint.status === 'Resolved' ? t('markedClosed') : t('markSatisfactory')}
               </span>
             </button>
           </div>
@@ -231,7 +242,7 @@ export const ComplaintTracking: React.FC = () => {
           <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6 space-y-5 shadow-sm">
             <div className="flex items-center justify-between border-b border-outline-variant pb-3">
               <h3 className="font-display text-lg font-semibold text-on-surface">
-                Resolution Timeline
+                {t('resolutionTimeline')}
               </h3>
               <span className="text-xs font-mono text-on-surface-variant tabular-nums">
                 SLA: {complaint.slaRemainingLabel}
@@ -294,7 +305,7 @@ export const ComplaintTracking: React.FC = () => {
           <div className="bg-surface-container-lowest w-full max-w-md rounded-2xl p-6 border border-outline-variant shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 id="additional-info-title" className="text-lg font-display font-semibold">
-                Provide Additional Info
+                {t('provideAdditionalInfo')}
               </h3>
               <button
                 type="button"
@@ -323,13 +334,13 @@ export const ComplaintTracking: React.FC = () => {
                   onClick={() => setInfoModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-outline-variant text-xs font-medium hover:bg-surface-container-low cursor-pointer"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-primary-container text-on-primary text-xs font-semibold hover:opacity-95 cursor-pointer"
                 >
-                  Send Update
+                  {t('sendUpdate')}
                 </button>
               </div>
             </form>

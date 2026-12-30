@@ -1,23 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ASSETS } from '../../data/seedData';
+import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
+import { LanguageCode, useLanguage } from '../../context/LanguageContext';
+import { ApiClientError } from '../../services/authApi';
 import { SafeImage, StatusLabel } from '../CommonUI';
 import { ComplaintTracking } from './ComplaintTracking';
 import { ReportNewIssue } from './ReportNewIssue';
 import { ResidentDashboard } from './ResidentDashboard';
 
 export const ResidentShell: React.FC = () => {
+  const { user: authUser, updateProfile } = useAuth();
+  const { language, setLanguage, languages, t, tCategory } = useLanguage();
   const {
     residentTab,
     setResidentTab,
     complaints,
     notices,
-    setPortal,
     resetDemoData,
     setSelectedComplaintId,
+    pushToast,
   } = useCivic();
 
   const [notifOpen, setNotifOpen] = useState(false);
+  const [profileName, setProfileName] = useState(authUser?.fullName ?? '');
+  const [profileMobile, setProfileMobile] = useState(authUser?.mobileNumber ?? '');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authUser) {
+      setProfileName(authUser.fullName);
+      setProfileMobile(authUser.mobileNumber);
+    }
+  }, [authUser]);
+
+  const handleSaveProfile = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setProfileSaving(true);
+    setProfileError(null);
+    try {
+      await updateProfile({
+        fullName: profileName.trim(),
+        mobileNumber: profileMobile.trim(),
+      });
+      pushToast('Profile Updated', 'Your citizen profile details have been saved.', 'success');
+    } catch (err) {
+      setProfileError(
+        err instanceof ApiClientError ? err.message : 'Unable to update your profile.'
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   const pendingClarifications = complaints.filter(
     (c) => c.clarificationRequest && !c.clarificationRequest.citizenResponse
@@ -25,9 +60,21 @@ export const ResidentShell: React.FC = () => {
   const activeNotices = notices.filter((n) => n.active);
   const notifCount = pendingClarifications.length + activeNotices.length;
 
-  const citizenHistory = complaints.filter(
-    (c) => c.submittedBy === 'Rajesh Kumar' || c.id.startsWith('#CM-8')
-  );
+  const initials = (authUser?.fullName || 'CM')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+
+  const citizenHistory = complaints.filter((c) => {
+    const myName = authUser?.fullName?.trim();
+    return (
+      (myName ? c.submittedBy === myName : false) ||
+      c.submittedBy === 'Rajesh Kumar' ||
+      c.id.startsWith('#CM-8')
+    );
+  });
 
   return (
     <div className="min-h-[calc(100vh-2.75rem)] flex flex-col bg-surface pb-20 md:pb-10">
@@ -38,14 +85,14 @@ export const ResidentShell: React.FC = () => {
             <div className="w-10 h-10 rounded-full overflow-hidden bg-surface-variant border border-outline-variant shrink-0">
               <SafeImage
                 src={ASSETS.citizenAvatar}
-                alt="Rajesh Kumar profile portrait"
-                fallbackLabel="RK"
+                alt={authUser?.fullName || 'CivicMitra user'}
+                fallbackLabel={initials || 'CM'}
                 className="w-full h-full object-cover"
               />
             </div>
             <div>
               <span className="text-[11px] font-medium text-on-surface-variant block leading-tight">
-                Welcome back
+                {t('welcomeBack')}
               </span>
               <h1 className="text-base font-display font-bold text-primary leading-tight">
                 CivicMitra
@@ -57,10 +104,10 @@ export const ResidentShell: React.FC = () => {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             {(
               [
-                { id: 'home', label: 'Dashboard' },
-                { id: 'report', label: 'Report Issue' },
-                { id: 'track', label: 'Track Complaint' },
-                { id: 'profile', label: 'Profile' },
+                { id: 'home', label: t('dashboard') },
+                { id: 'report', label: t('reportIssue') },
+                { id: 'track', label: t('trackComplaint') },
+                { id: 'profile', label: t('profile') },
               ] as const
             ).map((nav) => {
               const active = residentTab === nav.id;
@@ -159,45 +206,147 @@ export const ResidentShell: React.FC = () => {
                 <div className="w-16 h-16 rounded-full overflow-hidden border border-outline-variant shrink-0">
                   <SafeImage
                     src={ASSETS.citizenAvatar}
-                    alt="Rajesh Kumar"
-                    fallbackLabel="RK"
+                    alt={authUser?.fullName || 'CivicMitra user'}
+                    fallbackLabel={initials || 'CM'}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div>
                   <h2 className="text-xl font-display font-semibold text-on-surface">
-                    Rajesh Kumar
+                    {authUser?.fullName || 'Citizen'}
                   </h2>
                   <p className="text-xs text-on-surface-variant mt-0.5">
-                    Verified Resident · Ward 14, Sector 21 · Citizen ID #CIT-44902
+                    {authUser ? (
+                      <>
+                        {authUser.email} · +91 {authUser.mobileNumber} · Role: {authUser.role}
+                      </>
+                    ) : (
+                      'Verified Resident'
+                    )}
                   </p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setPortal('operator')}
-                  className="px-3.5 py-2 rounded-xl border border-outline-variant text-xs font-medium hover:bg-surface-container-low cursor-pointer"
-                >
-                  Open Operator Queue
-                </button>
-                <button
-                  type="button"
                   onClick={resetDemoData}
                   className="px-3.5 py-2 rounded-xl bg-surface-container text-xs font-medium hover:bg-surface-container-high cursor-pointer"
                 >
-                  Reset Demo Data
+                  {t('resetLocalDemo')}
                 </button>
+              </div>
+            </section>
+
+            {authUser && (
+              <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
+                <h3 className="text-base font-display font-semibold text-on-surface mb-3">
+                  {t('updateProfileTitle')}
+                </h3>
+                <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="profile-name"
+                      className="block text-xs font-semibold text-on-surface mb-1"
+                    >
+                      {t('fullName')}
+                    </label>
+                    <input
+                      id="profile-name"
+                      type="text"
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-outline-variant bg-surface text-sm focus:outline-none focus:border-primary-container"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="profile-mobile"
+                      className="block text-xs font-semibold text-on-surface mb-1"
+                    >
+                      {t('mobileNumber')}
+                    </label>
+                    <input
+                      id="profile-mobile"
+                      type="tel"
+                      value={profileMobile}
+                      onChange={(e) => setProfileMobile(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-outline-variant bg-surface text-sm font-mono focus:outline-none focus:border-primary-container"
+                    />
+                  </div>
+                  {profileError && (
+                    <p className="sm:col-span-2 text-xs text-error">{profileError}</p>
+                  )}
+                  <div className="sm:col-span-2 flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={profileSaving}
+                      className="px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-semibold hover:bg-primary disabled:opacity-60 cursor-pointer"
+                    >
+                      {profileSaving ? t('saving') : t('saveProfile')}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary">translate</span>
+                  <div>
+                    <h3 className="text-base font-display font-semibold text-on-surface">
+                      {t('settings')} · {t('language')}
+                    </h3>
+                    <p className="text-xs text-on-surface-variant">{t('chooseLanguage')}</p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md">
+                  {languages.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {languages.map((lang) => {
+                  const active = language === lang.code;
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(lang.code as LanguageCode);
+                        pushToast(
+                          t('language'),
+                          `${t('languageSaved')} (${lang.nativeLabel})`,
+                          'success'
+                        );
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                        active
+                          ? 'bg-secondary-container border-primary text-on-secondary-container shadow-xs'
+                          : 'bg-surface-container-low border-outline-variant hover:bg-surface-container-high text-on-surface'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold truncate">{lang.nativeLabel}</div>
+                        <div className="text-[10px] opacity-75 truncate">{lang.label}</div>
+                      </div>
+                      {active && (
+                        <span className="material-symbols-outlined text-primary text-base shrink-0">
+                          check_circle
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
             <section className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
               <div className="p-4 border-b border-outline-variant flex items-center justify-between">
                 <h3 className="text-base font-display font-semibold text-on-surface">
-                  My Grievance History
+                  {t('myGrievanceHistory')}
                 </h3>
                 <span className="text-xs text-on-surface-variant tabular-nums">
-                  {citizenHistory.length} Records
+                  {citizenHistory.length} {t('records')}
                 </span>
               </div>
               <div className="divide-y divide-outline-variant">
@@ -215,7 +364,7 @@ export const ResidentShell: React.FC = () => {
                       <div className="flex items-center gap-2 text-xs text-on-surface-variant">
                         <span className="font-mono font-semibold text-on-surface">{item.id}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{item.category}</span>
+                        <span>{tCategory(item.category)}</span>
                         <span aria-hidden="true">·</span>
                         <span>{item.submittedAt}</span>
                       </div>
@@ -239,10 +388,10 @@ export const ResidentShell: React.FC = () => {
       >
         {(
           [
-            { id: 'home', label: 'Home', icon: 'home' },
-            { id: 'report', label: 'Report', icon: 'add_circle' },
-            { id: 'track', label: 'Track', icon: 'timeline' },
-            { id: 'profile', label: 'Profile', icon: 'person' },
+            { id: 'home', label: t('dashboard'), icon: 'home' },
+            { id: 'report', label: t('reportIssue'), icon: 'add_circle' },
+            { id: 'track', label: t('trackComplaint'), icon: 'timeline' },
+            { id: 'profile', label: t('profile'), icon: 'person' },
           ] as const
         ).map((tab) => {
           const active = residentTab === tab.id;

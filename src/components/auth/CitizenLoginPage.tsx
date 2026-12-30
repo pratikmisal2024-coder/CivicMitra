@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { ApiClientError } from '../../services/authApi';
 import { AuthLayout } from './AuthLayout';
 import { ForgotPasswordDialog } from './ForgotPasswordDialog';
@@ -16,6 +17,7 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
 }) => {
   const { loginCitizen, sessionError } = useAuth();
   const { pushToast } = useCivic();
+  const { t } = useLanguage();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -95,12 +97,10 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
         <div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-secondary mb-2">
             <span className="material-symbols-outlined text-[15px]">person</span>
-            <span>Citizen Access</span>
+            <span>{t('citizenPortal')}</span>
           </span>
-          <h2 className="font-display font-bold text-2xl text-on-surface">Citizen Sign In</h2>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Sign in using your registered email address or 10-digit mobile number.
-          </p>
+          <h2 className="font-display font-bold text-2xl text-on-surface">{t('citizenSignIn')}</h2>
+          <p className="text-sm text-on-surface-variant mt-1">{t('citizenSignInSubtitle')}</p>
         </div>
 
         {sessionError && (
@@ -134,7 +134,7 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
               htmlFor="citizen-identifier"
               className="block text-xs font-semibold text-on-surface mb-1.5"
             >
-              Email Address or Mobile Number
+              {t('emailOrMobile')}
             </label>
             <div className="relative">
               <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -170,14 +170,14 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
                 htmlFor="citizen-password"
                 className="block text-xs font-semibold text-on-surface"
               >
-                Password
+                {t('password')}
               </label>
               <button
                 type="button"
                 onClick={() => setForgotOpen(true)}
                 className="text-xs font-medium text-secondary hover:text-primary cursor-pointer"
               >
-                Forgot password?
+                {t('forgotPassword')}
               </button>
             </div>
             <div className="relative">
@@ -225,7 +225,7 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
               onChange={(e) => setRememberMe(e.target.checked)}
               className="rounded border-outline-variant accent-primary-container"
             />
-            <span>Remember me on this device</span>
+            <span>{t('rememberMe')}</span>
           </label>
 
           {formError && (
@@ -246,36 +246,36 @@ export const CitizenLoginPage: React.FC<CitizenLoginPageProps> = ({
             {submitting ? (
               <>
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>Signing In…</span>
+                <span>{t('signingIn')}</span>
               </>
             ) : (
               <>
-                <span>Login</span>
+                <span>{t('login')}</span>
                 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
               </>
             )}
           </button>
 
           <p className="text-center text-xs text-on-surface-variant pt-1">
-            New to CivicMitra?{' '}
+            {t('newToCivicMitra')}{' '}
             <button
               type="button"
               onClick={() => onNavigate('/citizen/register')}
               className="font-semibold text-primary-container hover:underline cursor-pointer"
             >
-              Create New Account
+              {t('createNewAccount')}
             </button>
           </p>
         </form>
 
         <div className="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 text-xs text-on-surface-variant flex items-center justify-between gap-3">
-          <span>Municipal Administrator?</span>
+          <span>{t('municipalAdminQuestion')}</span>
           <button
             type="button"
             onClick={() => onNavigate('/admin/login')}
             className="font-semibold text-primary-container hover:underline whitespace-nowrap cursor-pointer"
           >
-            Official Admin Portal →
+            {t('officialAdminPortal')} →
           </button>
         </div>
       </div>

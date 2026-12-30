@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ASSETS } from '../../data/seedData';
 import { useCivic } from '../../context/CivicContext';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   Complaint,
   ComplaintStatus,
@@ -13,6 +14,7 @@ import { PriorityLabel, SafeImage, StatusLabel } from '../CommonUI';
 const PAGE_SIZE = 4;
 
 export const OperatorConsole: React.FC = () => {
+  const { t, tCategory, tStatus } = useLanguage();
   const {
     complaints,
     staff,
@@ -179,11 +181,11 @@ export const OperatorConsole: React.FC = () => {
   };
 
   const sidebarItems: Array<{ id: OperatorSection; label: string; icon: string }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { id: 'queue', label: 'Queue', icon: 'list_alt' },
-    { id: 'assigned', label: 'Assigned to Me', icon: 'assignment_ind' },
-    { id: 'reports', label: 'Reports', icon: 'bar_chart' },
-    { id: 'audit', label: 'Audit Log', icon: 'history' },
+    { id: 'dashboard', label: t('dashboard'), icon: 'dashboard' },
+    { id: 'queue', label: t('queue'), icon: 'list_alt' },
+    { id: 'assigned', label: t('assignedToMe'), icon: 'assignment_ind' },
+    { id: 'reports', label: t('reports'), icon: 'bar_chart' },
+    { id: 'audit', label: t('auditLogs'), icon: 'history' },
   ];
 
   return (
@@ -195,7 +197,7 @@ export const OperatorConsole: React.FC = () => {
             CivicMitra
           </span>
           <span className="hidden sm:inline-block text-xs font-medium text-on-surface-variant border-l border-outline-variant pl-3">
-            Operator Console
+            {t('operatorQueue')}
           </span>
         </div>
 
@@ -309,16 +311,14 @@ export const OperatorConsole: React.FC = () => {
             <div>
               <h1 className="text-2xl lg:text-[28px] lg:leading-9 font-display font-bold text-on-background">
                 {operatorSection === 'assigned'
-                  ? 'Assigned to Officer R. Sharma'
+                  ? t('assignedToMe')
                   : operatorSection === 'reports'
-                  ? 'Department SLA Summary'
+                  ? t('reports')
                   : operatorSection === 'audit'
-                  ? 'Operator Action History'
-                  : 'Grievance Queue & Management'}
+                  ? t('auditLogs')
+                  : t('operatorHeading')}
               </h1>
-              <p className="text-sm text-on-surface-variant mt-0.5">
-                Review, assign, and track incoming civic reports across municipal departments.
-              </p>
+              <p className="text-sm text-on-surface-variant mt-0.5">{t('operatorSubtitle')}</p>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
               <button
@@ -327,7 +327,7 @@ export const OperatorConsole: React.FC = () => {
                 className="bg-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">download</span>
-                <span>Export CSV</span>
+                <span>{t('exportCsv')}</span>
               </button>
               <button
                 type="button"
@@ -335,7 +335,7 @@ export const OperatorConsole: React.FC = () => {
                 className="bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-90 flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px]">add</span>
-                <span>New Manual Entry</span>
+                <span>{t('newManualEntry')}</span>
               </button>
             </div>
           </div>
@@ -345,7 +345,7 @@ export const OperatorConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex justify-between items-start">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  Total Active Queue
+                  {t('totalActiveQueue')}
                 </span>
                 <span className="material-symbols-outlined text-primary p-2 bg-secondary-container rounded-lg text-[20px]">
                   inbox
@@ -364,7 +364,7 @@ export const OperatorConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex justify-between items-start">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  Pending Assignment
+                  {t('pendingAssignment')}
                 </span>
                 <span className="material-symbols-outlined text-amber-700 p-2 bg-amber-100 rounded-lg text-[20px]">
                   pending_actions
@@ -381,7 +381,7 @@ export const OperatorConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex justify-between items-start">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  SLA Breaching Soon
+                  {t('slaBreachingSoon')}
                 </span>
                 <span className="material-symbols-outlined text-error p-2 bg-error-container rounded-lg text-[20px]">
                   timer
@@ -397,7 +397,9 @@ export const OperatorConsole: React.FC = () => {
 
             <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex justify-between items-start">
-                <span className="text-xs font-medium text-on-surface-variant">Resolved Today</span>
+                <span className="text-xs font-medium text-on-surface-variant">
+                  {t('resolvedToday')}
+                </span>
                 <span className="material-symbols-outlined text-emerald-700 p-2 bg-emerald-100 rounded-lg text-[20px]">
                   task_alt
                 </span>
@@ -488,7 +490,7 @@ export const OperatorConsole: React.FC = () => {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      placeholder="Search by reference #CM-XXXX, keywords..."
+                      placeholder={t('operatorSearchPlaceholder')}
                       className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded-xl text-sm text-on-surface focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -500,11 +502,11 @@ export const OperatorConsole: React.FC = () => {
                     }}
                     className="bg-surface border border-outline-variant px-3 py-2 rounded-xl text-sm text-on-surface focus:outline-none focus:border-primary"
                   >
-                    <option>All Statuses</option>
-                    <option>Submitted</option>
-                    <option>Assigned</option>
-                    <option>In Progress</option>
-                    <option>Resolved</option>
+                    <option value="All Statuses">{t('allStatuses')}</option>
+                    <option value="Submitted">{tStatus('Submitted')}</option>
+                    <option value="Assigned">{tStatus('Assigned')}</option>
+                    <option value="In Progress">{tStatus('In Progress')}</option>
+                    <option value="Resolved">{tStatus('Resolved')}</option>
                   </select>
                   <select
                     value={categoryFilter}
@@ -514,12 +516,12 @@ export const OperatorConsole: React.FC = () => {
                     }}
                     className="bg-surface border border-outline-variant px-3 py-2 rounded-xl text-sm text-on-surface focus:outline-none focus:border-primary"
                   >
-                    <option>All Categories</option>
-                    <option>Roads</option>
-                    <option>Water</option>
-                    <option>Cleanliness</option>
-                    <option>Electricity</option>
-                    <option>Public Property</option>
+                    <option value="All Categories">{t('allCategories')}</option>
+                    <option value="Roads">{tCategory('Roads')}</option>
+                    <option value="Water">{tCategory('Water')}</option>
+                    <option value="Cleanliness">{tCategory('Cleanliness')}</option>
+                    <option value="Electricity">{tCategory('Electricity')}</option>
+                    <option value="Public Property">{tCategory('Public Property')}</option>
                   </select>
                 </div>
 
@@ -534,7 +536,7 @@ export const OperatorConsole: React.FC = () => {
                     }`}
                   >
                     <span className="material-symbols-outlined text-[16px]">tune</span>
-                    <span>Urgent SLA Only</span>
+                    <span>{t('urgentSlaOnly')}</span>
                   </button>
                   <button
                     type="button"
@@ -566,12 +568,12 @@ export const OperatorConsole: React.FC = () => {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-surface-container-low border-b border-outline-variant text-xs font-medium text-on-surface-variant">
-                          <th className="p-4">Reference &amp; Subject</th>
-                          <th className="p-4">Category</th>
-                          <th className="p-4">Status</th>
-                          <th className="p-4">Priority</th>
-                          <th className="p-4">SLA Timer</th>
-                          <th className="p-4 text-right">Actions</th>
+                          <th className="p-4">{t('referenceAndSubject')}</th>
+                          <th className="p-4">{t('categoryLabel')}</th>
+                          <th className="p-4">{t('statusLabel')}</th>
+                          <th className="p-4">{t('priorityLabel')}</th>
+                          <th className="p-4">{t('slaTimer')}</th>
+                          <th className="p-4 text-right">{t('actions')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-outline-variant text-sm">
@@ -626,7 +628,7 @@ export const OperatorConsole: React.FC = () => {
                                   </div>
                                 </td>
                                 <td className="p-4 text-xs text-on-surface whitespace-nowrap">
-                                  {c.category}
+                                  {tCategory(c.category)}
                                 </td>
                                 <td className="p-4">
                                   <StatusLabel status={c.status} compact />
@@ -712,7 +714,7 @@ export const OperatorConsole: React.FC = () => {
                         onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                         className="px-3 py-1 bg-surface border border-outline-variant rounded-lg text-xs disabled:opacity-45 cursor-pointer"
                       >
-                        Previous
+                        {t('previous')}
                       </button>
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
                         <button
@@ -734,7 +736,7 @@ export const OperatorConsole: React.FC = () => {
                         onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                         className="px-3 py-1 bg-surface border border-outline-variant rounded-lg text-xs disabled:opacity-45 cursor-pointer"
                       >
-                        Next
+                        {t('next')}
                       </button>
                     </div>
                   </div>
@@ -776,7 +778,7 @@ export const OperatorConsole: React.FC = () => {
                         />
                         <div className="absolute bottom-2 left-2 bg-black/65 text-white px-2.5 py-1 rounded text-[11px] flex items-center gap-1 backdrop-blur-sm">
                           <span className="material-symbols-outlined text-[14px]">photo_camera</span>
-                          <span>Attached Evidence</span>
+                          <span>{t('attachedEvidence')}</span>
                         </div>
                       </div>
 
@@ -798,7 +800,7 @@ export const OperatorConsole: React.FC = () => {
                       {/* Description & Details */}
                       <div>
                         <h4 className="text-xs font-semibold text-on-surface mb-1">
-                          Grievance Description
+                          {t('grievanceDescription')}
                         </h4>
                         <p className="text-xs text-on-surface-variant leading-relaxed">
                           {selectedComplaint.description}
@@ -808,7 +810,7 @@ export const OperatorConsole: React.FC = () => {
                       {/* Lifecycle Timeline */}
                       <div className="pt-3 border-t border-outline-variant">
                         <h4 className="text-xs font-semibold text-on-surface mb-3">
-                          Lifecycle Timeline
+                          {t('lifecycleTimeline')}
                         </h4>
                         <div className="flex flex-col gap-3">
                           {selectedComplaint.timeline.slice(0, 3).map((step) => (
@@ -847,7 +849,7 @@ export const OperatorConsole: React.FC = () => {
                           className="bg-surface border border-outline-variant px-3 py-2.5 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container-high flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]">person_add</span>
-                          <span>Reassign</span>
+                          <span>{t('reassign')}</span>
                         </button>
                         <button
                           type="button"
@@ -855,7 +857,7 @@ export const OperatorConsole: React.FC = () => {
                           className="bg-surface border border-outline-variant px-3 py-2.5 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container-high flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]">chat</span>
-                          <span>Request Info</span>
+                          <span>{t('requestInfo')}</span>
                         </button>
                       </div>
                       <button
@@ -864,7 +866,7 @@ export const OperatorConsole: React.FC = () => {
                         className="w-full bg-primary text-on-primary py-2.5 rounded-xl text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[16px]">update</span>
-                        <span>Update Status &amp; Close SLA</span>
+                        <span>{t('updateStatusClose')}</span>
                       </button>
                     </div>
                   </div>

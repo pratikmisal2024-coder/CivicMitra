@@ -1,0 +1,76 @@
+
+> civicmitra-backend@0.1.0 test
+> tsx --test tests/foundation/*.test.ts tests/auth/*.test.ts tests/tenants/*.test.ts tests/complaints/*.test.ts
+
+▶ CivicMitra authentication and RBAC
+  ✔ rejects unauthenticated access to protected endpoints (123.4225ms)
+  ✔ registers a citizen, enforces server-side role, and rejects duplicates (255.3515ms)
+  ✔ allows citizen login with mobile, blocks admin endpoints, and supports logout (368.3651ms)
+  ✔ allows admin login, citizen directory access, and instant session revocation on suspend (608.4825ms)
+  ✔ supports password reset token flow and rejects invalid passwords (270.4285ms)
+✔ CivicMitra authentication and RBAC (1877.4796ms)
+▶ Module 4 (M04) — Complaints, Grievances & Operations
+  ✔ returns 401 on unauthenticated requests to protected endpoints (30.0945ms)
+  ✔ returns 403 when citizen tries operator endpoints (6.1848ms)
+  ✔ returns 403 when citizen tries admin-only endpoints (10.0913ms)
+  ✔ returns empty category list when tenant has none (13.7987ms)
+  ✔ returns empty list when no X-Tenant-Id on categories endpoint (6.6638ms)
+  ✔ returns 400 when description is too short on complaint submit (32.6069ms)
+  ✔ returns 400 when operator tries to submit manual complaint without submittedBy (9.3015ms)
+  ✔ citizen can submit a complaint (12.8265ms)
+  ✔ citizen can list their own complaints (6.8234ms)
+  ✔ citizen can get their own complaint detail (5.389ms)
+  ✔ operator can view the complaint queue (12.1786ms)
+  ✔ operator can assign a complaint (16.4792ms)
+  ✔ returns 400 when assign is missing required fields (6.0628ms)
+  ✔ operator can update complaint status to IN_PROGRESS (7.6871ms)
+  ✔ returns 400 when updating status with invalid value (6.1978ms)
+  ✔ operator can request clarification from citizen (6.4375ms)
+  ✔ citizen can respond to a clarification (7.2554ms)
+  ✔ operator resolves the complaint (5.1793ms)
+  ✔ citizen can close a resolved complaint (7.666ms)
+  ✔ admin can provision a staff member (6.2187ms)
+  ✔ operator can list staff (4.2039ms)
+  ✔ admin can update staff status (7.9106ms)
+  ✔ admin can broadcast a notice (4.444ms)
+  ✔ authenticated user can list active notices (3.8622ms)
+  ✔ admin can dismiss a notice (7.2977ms)
+  ✔ admin can upsert SLA thresholds (5.3935ms)
+  ✔ admin can list SLA thresholds (4.4009ms)
+  ✔ returns 400 on invalid SLA threshold payload (7.4107ms)
+  ✔ admin can retrieve analytics (10.7631ms)
+✔ Module 4 (M04) — Complaints, Grievances & Operations (1273.7101ms)
+▶ Backend application foundation
+  ✔ serves GET /api/v1/health with standard success envelope and request id (148.7838ms)
+  ✔ returns 503 on GET /api/v1/health/ready when database is not configured (26.5714ms)
+  ✔ returns 200 on GET /api/v1/health/ready when database ping succeeds (13.5682ms)
+  ✔ returns consistent 404 error envelope for unknown routes (24.2794ms)
+  ✔ handles AppError and unexpected errors centrally without leaking internals (13.7771ms)
+  ✔ returns 400 INVALID_JSON for malformed JSON payloads (91.1404ms)
+  ✔ filters log entries according to configured level (1.5143ms)
+✔ Backend application foundation (387.5689ms)
+▶ Runtime configuration
+  ✔ loads sensible defaults when environment is empty (2.1159ms)
+  ✔ normalizes API_PREFIX and defaults test log level to silent (1.4305ms)
+  ✔ rejects invalid environment values with detailed issues (6.993ms)
+✔ Runtime configuration (14.5604ms)
+▶ Database foundation
+  ✔ reports not_configured when DATABASE_URL is absent and guards getPool() (4.2279ms)
+  ✔ initializes, pings, and closes using the PostgreSQL pool contract (5.3744ms)
+  ✔ reports error status when database driver fails to load (1.3151ms)
+  ✔ applies pending SQL migrations and skips already applied ones (25.2287ms)
+✔ Database foundation (40.6474ms)
+▶ Module 2 (M02) — Tenant / Organization Management
+  ✔ AC-01/AC-02/AC-03: provisions tenants atomically, blocks duplicates & non-admins (34.4769ms)
+  ✔ AC-06/AC-07: enforces lifecycle state machine, mandatory reason, and status guard (29.1577ms)
+  ✔ AC-04/AC-05/AC-08/AC-09/AC-12: protects immutable fields, optimistic lock, last admin & cross-tenant scope (73.98ms)
+  ✔ AC-11: withTenantTransaction sets transaction-local RLS context and rolls back safely (1.9782ms)
+✔ Module 2 (M02) — Tenant / Organization Management (995.3565ms)
+ℹ tests 52
+ℹ suites 6
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6025.2552

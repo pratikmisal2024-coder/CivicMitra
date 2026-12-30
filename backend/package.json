@@ -12,8 +12,8 @@
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/foundation/*.test.ts tests/auth/*.test.ts",
-    "test:watch": "tsx --test --watch tests/foundation/*.test.ts tests/auth/*.test.ts",
+    "test": "tsx --test tests/foundation/*.test.ts tests/auth/*.test.ts tests/tenants/*.test.ts tests/rbac/*.test.ts tests/complaints/*.test.ts",
+    "test:watch": "tsx --test --watch tests/foundation/*.test.ts tests/auth/*.test.ts tests/tenants/*.test.ts tests/rbac/*.test.ts tests/complaints/*.test.ts",
     "db:migrate": "tsx src/database/migrate.ts",
     "admin:create": "tsx src/scripts/createAdmin.ts",
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
@@ -29,6 +29,6 @@
     "typescript": "^7.0.2"
   },
   "optionalDependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.23.1"
   }
 }

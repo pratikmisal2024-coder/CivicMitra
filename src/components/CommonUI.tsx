@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ComplaintStatus, PriorityLevel } from '../types/civic';
 import { useCivic } from '../context/CivicContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SafeImageProps {
   src?: string;
@@ -49,6 +50,7 @@ export const StatusLabel: React.FC<{ status: ComplaintStatus; compact?: boolean 
   status,
   compact = false,
 }) => {
+  const { tStatus } = useLanguage();
   const config: Record<
     ComplaintStatus,
     { icon: string; bg: string; text: string }
@@ -83,12 +85,13 @@ export const StatusLabel: React.FC<{ status: ComplaintStatus; compact?: boolean 
       } ${c.bg} ${c.text}`}
     >
       <span className="material-symbols-outlined text-[13px]">{c.icon}</span>
-      <span>{status}</span>
+      <span>{tStatus(status)}</span>
     </span>
   );
 };
 
 export const PriorityLabel: React.FC<{ priority: PriorityLevel }> = ({ priority }) => {
+  const { tPriority } = useLanguage();
   const styles: Record<PriorityLevel, string> = {
     High: 'bg-error-container text-on-error-container font-bold',
     Medium: 'bg-surface-container text-on-surface font-medium',
@@ -98,7 +101,7 @@ export const PriorityLabel: React.FC<{ priority: PriorityLevel }> = ({ priority 
     <span
       className={`inline-block px-2 py-0.5 rounded text-[11px] whitespace-nowrap shrink-0 ${styles[priority]}`}
     >
-      {priority}
+      {tPriority(priority)}
     </span>
   );
 };

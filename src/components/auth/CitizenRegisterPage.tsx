@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { ApiClientError } from '../../services/authApi';
 import { AuthLayout } from './AuthLayout';
 
@@ -24,6 +25,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
   onRegistered,
 }) => {
   const { registerCitizen, sessionError } = useAuth();
+  const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -137,7 +139,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
           </div>
           <div>
             <h2 className="font-display font-bold text-2xl text-on-surface">
-              Registration Successful
+              {t('registrationSuccess')}
             </h2>
             <p className="text-sm text-on-surface-variant mt-2">{registeredMessage}</p>
           </div>
@@ -146,7 +148,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
             onClick={() => onNavigate('/citizen/login', true)}
             className="w-full py-2.5 px-4 rounded-xl bg-primary-container text-white text-sm font-semibold hover:bg-primary transition-colors cursor-pointer"
           >
-            Continue to Citizen Login
+            {t('continueToLogin')}
           </button>
         </div>
       </AuthLayout>
@@ -179,10 +181,8 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
             <span className="material-symbols-outlined text-[15px]">how_to_reg</span>
             <span>New Citizen Account</span>
           </span>
-          <h2 className="font-display font-bold text-2xl text-on-surface">Create Account</h2>
-          <p className="text-sm text-on-surface-variant mt-1">
-            All fields are required to register as a verified citizen user.
-          </p>
+          <h2 className="font-display font-bold text-2xl text-on-surface">{t('createAccount')}</h2>
+          <p className="text-sm text-on-surface-variant mt-1">{t('createAccountSubtitle')}</p>
         </div>
 
         {sessionError && (
@@ -204,7 +204,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
         >
           <div>
             <label htmlFor="reg-name" className="block text-xs font-semibold text-on-surface mb-1">
-              Full Name
+              {t('fullName')}
             </label>
             <input
               id="reg-name"
@@ -233,7 +233,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
                 htmlFor="reg-email"
                 className="block text-xs font-semibold text-on-surface mb-1"
               >
-                Email Address
+                {t('emailAddress')}
               </label>
               <input
                 id="reg-email"
@@ -261,7 +261,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
                 htmlFor="reg-mobile"
                 className="block text-xs font-semibold text-on-surface mb-1"
               >
-                Mobile Number (India)
+                {t('mobileNumber')}
               </label>
               <div className="relative flex">
                 <span className="inline-flex items-center px-2.5 rounded-l-xl border border-r-0 border-outline-variant bg-surface-container-low text-xs font-mono text-on-surface-variant">
@@ -295,7 +295,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
               htmlFor="reg-password"
               className="block text-xs font-semibold text-on-surface mb-1"
             >
-              Password
+              {t('password')}
             </label>
             <div className="relative">
               <input
@@ -370,7 +370,7 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
               htmlFor="reg-confirm"
               className="block text-xs font-semibold text-on-surface mb-1"
             >
-              Confirm Password
+              {t('confirmPassword')}
             </label>
             <input
               id="reg-confirm"
@@ -405,13 +405,13 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
                 className="mt-0.5 rounded border-outline-variant accent-primary-container"
               />
               <span>
-                I accept the{' '}
+                {t('acceptTerms')}{' '}
                 <button
                   type="button"
                   onClick={() => setTermsOpen(true)}
                   className="font-semibold text-primary-container hover:underline cursor-pointer"
                 >
-                  Terms and Conditions
+                  {t('termsConditions')}
                 </button>{' '}
                 and confirm that the information provided is accurate for municipal service
                 correspondence.
@@ -440,24 +440,24 @@ export const CitizenRegisterPage: React.FC<CitizenRegisterPageProps> = ({
             {submitting ? (
               <>
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>Creating Account…</span>
+                <span>{t('creatingAccount')}</span>
               </>
             ) : (
               <>
-                <span>Register Account</span>
+                <span>{t('registerAccount')}</span>
                 <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
               </>
             )}
           </button>
 
           <p className="text-center text-xs text-on-surface-variant pt-1">
-            Already have an account?{' '}
+            {t('alreadyHaveAccount')}{' '}
             <button
               type="button"
               onClick={() => onNavigate('/citizen/login')}
               className="font-semibold text-primary-container hover:underline cursor-pointer"
             >
-              Sign in
+              {t('signIn')}
             </button>
           </p>
         </form>

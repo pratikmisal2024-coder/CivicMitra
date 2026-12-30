@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { ApiClientError } from '../../services/authApi';
 import { AuthLayout } from './AuthLayout';
 import { ForgotPasswordDialog } from './ForgotPasswordDialog';
@@ -14,6 +15,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) => {
   const { loginAdmin, sessionError } = useAuth();
   const { pushToast } = useCivic();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,12 +93,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
         <div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-secondary mb-2">
             <span className="material-symbols-outlined text-[15px]">shield_lock</span>
-            <span>Administrator Portal</span>
+            <span>{t('administratorPortal')}</span>
           </span>
-          <h2 className="font-display font-bold text-2xl text-on-surface">Administrator Sign In</h2>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Use your provisioned official email and password to continue.
-          </p>
+          <h2 className="font-display font-bold text-2xl text-on-surface">{t('adminSignIn')}</h2>
+          <p className="text-sm text-on-surface-variant mt-1">{t('adminSignInSubtitle')}</p>
         </div>
 
         {sessionError && (
@@ -121,7 +121,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
               htmlFor="admin-email"
               className="block text-xs font-semibold text-on-surface mb-1.5"
             >
-              Official Admin Email
+              {t('officialAdminEmail')}
             </label>
             <div className="relative">
               <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -155,14 +155,14 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
                 htmlFor="admin-password"
                 className="block text-xs font-semibold text-on-surface"
               >
-                Password
+                {t('password')}
               </label>
               <button
                 type="button"
                 onClick={() => setForgotOpen(true)}
                 className="text-xs font-medium text-secondary hover:text-primary cursor-pointer"
               >
-                Forgot password?
+                {t('forgotPassword')}
               </button>
             </div>
             <div className="relative">
@@ -208,7 +208,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
               onChange={(e) => setRememberMe(e.target.checked)}
               className="rounded border-outline-variant accent-primary-container"
             />
-            <span>Keep me signed in on this trusted workstation</span>
+            <span>{t('rememberMe')}</span>
           </label>
 
           {formError && (
@@ -229,25 +229,25 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onNavigate }) =>
             {submitting ? (
               <>
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>Verifying Credentials…</span>
+                <span>{t('verifyingCredentials')}</span>
               </>
             ) : (
               <>
                 <span className="material-symbols-outlined text-[18px]">lock</span>
-                <span>Secure Admin Login</span>
+                <span>{t('secureAdminLogin')}</span>
               </>
             )}
           </button>
         </form>
 
         <div className="rounded-xl bg-surface-container-low border border-outline-variant p-3.5 text-xs text-on-surface-variant flex items-center justify-between gap-3">
-          <span>Are you a resident reporting a civic issue?</span>
+          <span>{t('areYouCitizen')}</span>
           <button
             type="button"
             onClick={() => onNavigate('/citizen/login')}
             className="font-semibold text-primary-container hover:underline whitespace-nowrap cursor-pointer"
           >
-            Citizen Login →
+            {t('citizenLogin')} →
           </button>
         </div>
       </div>

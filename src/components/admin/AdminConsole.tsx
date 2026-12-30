@@ -1,8 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { ASSETS } from '../../data/seedData';
+import { useAuth } from '../../context/AuthContext';
 import { useCivic } from '../../context/CivicContext';
-import { AdminSection, SlaThreshold, StaffMember } from '../../types/civic';
+import { LanguageCode, TranslationKey, useLanguage } from '../../context/LanguageContext';
+import { AdminSection, IssueCategory, SlaThreshold, StaffMember } from '../../types/civic';
 import { SafeImage } from '../CommonUI';
+import { OperatorConsole } from '../operator/OperatorConsole';
+import { RbacAccessPanel } from '../rbac/RbacAccessPanel';
+import { PlatformTenantsPanel } from '../tenants/PlatformTenantsPanel';
+import { TenantMembersPanel } from '../tenants/TenantMembersPanel';
+import { TenantSettingsPanel } from '../tenants/TenantSettingsPanel';
+import { RegisteredCitizensPanel } from './RegisteredCitizensPanel';
 
 const ZONE_MULTIPLIERS: Record<string, number> = {
   'All Zones (North/South/East)': 1,
@@ -18,6 +26,8 @@ const TIMEFRAME_MULTIPLIERS: Record<string, number> = {
 };
 
 export const AdminConsole: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const { language, setLanguage, languages, t, tStatus, tCategory, tDepartment } = useLanguage();
   const {
     complaints,
     staff,
@@ -26,6 +36,7 @@ export const AdminConsole: React.FC = () => {
     adminSection,
     setAdminSection,
     setPortal,
+    setSelectedComplaintId,
     provisionStaff,
     updateStaffMember,
     broadcastNotice,
@@ -35,6 +46,8 @@ export const AdminConsole: React.FC = () => {
   } = useCivic();
 
   const [globalSearch, setGlobalSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [langModalOpen, setLangModalOpen] = useState(false);
   const [selectedZone, setSelectedZone] = useState('All Zones (North/South/East)');
   const [selectedTimeframe, setSelectedTimeframe] = useState('Last 30 Days');
   const [chartMode, setChartMode] = useState<'volume' | 'risk'>('volume');
@@ -168,6 +181,71 @@ export const AdminConsole: React.FC = () => {
     return ['All Actions', ...Array.from(new Set(auditLogs.map((l) => l.actionType)))];
   }, [auditLogs]);
 
+  const globalSearchResults = useMemo(() => {
+    const q = globalSearch.toLowerCase().trim();
+    if (!q) {
+      return { complaints: [], staff: [], logs: [], categories: [] };
+    }
+
+    const categoryMeta: Array<{ id: IssueCategory; labelKey: TranslationKey; icon: string }> = [
+      { id: 'Water', labelKey: 'catWater', icon: 'water_drop' },
+      { id: 'Roads', labelKey: 'catRoads', icon: 'add_road' },
+      { id: 'Electricity', labelKey: 'catElectricity', icon: 'bolt' },
+      { id: 'Cleanliness', labelKey: 'catCleanliness', icon: 'cleaning_services' },
+      { id: 'Public Property', labelKey: 'catPublicProperty', icon: 'park' },
+    ];
+
+    const matchedComplaints = complaints
+      .filter((c) =>
+        [
+          c.id,
+          c.title,
+          c.description,
+          c.category,
+          c.department,
+          c.location,
+          c.zone,
+          c.assignedOfficer,
+          c.submittedBy,
+          c.status,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 5);
+
+    const matchedStaff = staff
+      .filter((s) =>
+        [s.name, s.email, s.role, s.zoneDept, s.status].join(' ').toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+
+    const matchedLogs = auditLogs
+      .filter((l) =>
+        [l.actor, l.actionType, l.targetEntity, l.node].join(' ').toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+
+    const matchedCategories = categoryMeta.filter((cat) => {
+      const translated = t(cat.labelKey).toLowerCase();
+      return cat.id.toLowerCase().includes(q) || translated.includes(q);
+    });
+
+    return {
+      complaints: matchedComplaints,
+      staff: matchedStaff,
+      logs: matchedLogs,
+      categories: matchedCategories,
+    };
+  }, [globalSearch, complaints, staff, auditLogs, t]);
+
+  const totalSearchHits =
+    globalSearchResults.complaints.length +
+    globalSearchResults.staff.length +
+    globalSearchResults.logs.length +
+    globalSearchResults.categories.length;
+
   const handleExportReport = () => {
     const report = {
       generatedAt: new Date().toISOString(),
@@ -203,18 +281,28 @@ export const AdminConsole: React.FC = () => {
   };
 
   const navOverview: Array<{ id: AdminSection; label: string; icon: string }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { id: 'analytics', label: 'Analytics', icon: 'analytics' },
-    { id: 'grievances', label: 'Grievances', icon: 'report' },
+    { id: 'dashboard', label: t('dashboard'), icon: 'dashboard' },
+    { id: 'analytics', label: t('analytics'), icon: 'analytics' },
+    { id: 'grievances', label: t('grievances'), icon: 'report' },
   ];
 
   const navAdmin: Array<{ id: AdminSection; label: string; icon: string }> = [
-    { id: 'staff', label: 'Staff & Roles', icon: 'group' },
-    { id: 'categories', label: 'Categories', icon: 'category' },
-    { id: 'audit', label: 'Audit Logs', icon: 'security' },
+    { id: 'organizations', label: t('organizations'), icon: 'location_city' },
+    { id: 'organization', label: t('orgSettings'), icon: 'tune' },
+    { id: 'members', label: t('memberships'), icon: 'badge' },
+    { id: 'roles', label: t('rolesAccess'), icon: 'admin_panel_settings' },
+    { id: 'citizens', label: t('registeredCitizens'), icon: 'groups' },
+    { id: 'staff', label: t('staffRoles'), icon: 'group' },
+    { id: 'categories', label: t('categories'), icon: 'category' },
+    { id: 'audit', label: t('auditLogs'), icon: 'security' },
   ];
 
   const showAnalytics = adminSection === 'dashboard' || adminSection === 'analytics';
+  const showOrganizations = adminSection === 'dashboard' || adminSection === 'organizations';
+  const showOrgSettings = adminSection === 'organization';
+  const showMembers = adminSection === 'members';
+  const showRoles = adminSection === 'roles';
+  const showCitizens = adminSection === 'dashboard' || adminSection === 'citizens';
   const showStaff = adminSection === 'dashboard' || adminSection === 'staff';
   const showAudit = adminSection === 'dashboard' || adminSection === 'audit';
 
@@ -227,23 +315,195 @@ export const AdminConsole: React.FC = () => {
             CivicMitra
           </span>
           <span className="hidden md:inline-block text-xs font-medium text-on-surface-variant border-l border-outline-variant pl-3">
-            Admin Console
+            {t('adminConsole')}
           </span>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="relative hidden md:block">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-outline">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-outline pointer-events-none">
               <span className="material-symbols-outlined text-[18px]">search</span>
             </span>
             <input
               type="text"
               value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Search records, staff, logs..."
-              className="pl-9 pr-4 py-1.5 bg-surface-container rounded-xl text-xs border border-outline-variant focus:outline-none focus:border-primary w-64"
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => {
+                // Delay so click handlers inside dropdown run first
+                window.setTimeout(() => setSearchFocused(false), 180);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchFocused(false);
+                }
+              }}
+              onChange={(e) => {
+                setGlobalSearch(e.target.value);
+                setSearchFocused(true);
+              }}
+              placeholder={t('adminSearchPlaceholder')}
+              aria-label={t('adminSearchPlaceholder')}
+              className="pl-9 pr-8 py-1.5 bg-surface-container rounded-xl text-xs border border-outline-variant focus:outline-none focus:border-primary w-72"
             />
+            {globalSearch && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setGlobalSearch('')}
+                className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-outline hover:text-on-surface cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">close</span>
+              </button>
+            )}
+
+            {searchFocused && globalSearch.trim().length > 0 && (
+              <div className="absolute right-0 mt-2 w-96 max-h-[420px] overflow-y-auto bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl p-2 z-50 space-y-2">
+                {totalSearchHits === 0 ? (
+                  <div className="p-4 text-center text-xs text-on-surface-variant">
+                    <span className="material-symbols-outlined text-2xl block mx-auto mb-1 opacity-60">
+                      search_off
+                    </span>
+                    {t('noResults')}
+                  </div>
+                ) : (
+                  <>
+                    {globalSearchResults.complaints.length > 0 && (
+                      <div>
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-outline">
+                          {t('grievances')} ({globalSearchResults.complaints.length})
+                        </div>
+                        <div className="space-y-0.5">
+                          {globalSearchResults.complaints.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setSelectedComplaintId(c.id);
+                                setAdminSection('grievances');
+                                setSearchFocused(false);
+                                pushToast('Complaint Opened', `${c.id} — ${c.title}`, 'info');
+                              }}
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-surface-container-high flex items-start justify-between gap-2 cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-on-surface truncate">
+                                  {c.title}
+                                </p>
+                                <p className="text-[11px] text-on-surface-variant truncate">
+                                  {c.id} · {tCategory(c.category)} · {c.location}
+                                </p>
+                              </div>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container shrink-0">
+                                {tStatus(c.status)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {globalSearchResults.categories.length > 0 && (
+                      <div>
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-outline">
+                          {t('categories')} ({globalSearchResults.categories.length})
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 px-2 pb-1">
+                          {globalSearchResults.categories.map((cat) => (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setDraftThresholds(slaThresholds);
+                                setSlaModalOpen(true);
+                                setSearchFocused(false);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-secondary-container text-xs font-medium cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">
+                                {cat.icon}
+                              </span>
+                              <span>{t(cat.labelKey)}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {globalSearchResults.staff.length > 0 && (
+                      <div>
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-outline">
+                          {t('staffRoles')} ({globalSearchResults.staff.length})
+                        </div>
+                        <div className="space-y-0.5">
+                          {globalSearchResults.staff.map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setStaffSearch(s.name);
+                                setRoleFilter('All Roles');
+                                setAdminSection('staff');
+                                setSearchFocused(false);
+                              }}
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-surface-container-high cursor-pointer"
+                            >
+                              <p className="text-xs font-semibold text-on-surface">{s.name}</p>
+                              <p className="text-[11px] text-on-surface-variant">
+                                {s.role} · {s.zoneDept}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {globalSearchResults.logs.length > 0 && (
+                      <div>
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-outline">
+                          {t('auditLogs')} ({globalSearchResults.logs.length})
+                        </div>
+                        <div className="space-y-0.5">
+                          {globalSearchResults.logs.map((l) => (
+                            <button
+                              key={l.id}
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                setAuditFilter('All Actions');
+                                setAdminSection('audit');
+                                setSearchFocused(false);
+                              }}
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-surface-container-high cursor-pointer"
+                            >
+                              <p className="text-xs font-mono font-semibold text-secondary">
+                                {l.actionType}
+                              </p>
+                              <p className="text-[11px] text-on-surface-variant truncate">
+                                {l.actor} → {l.targetEntity}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </div>
+
+          <button
+            type="button"
+            aria-label={t('language')}
+            title={t('chooseLanguage')}
+            onClick={() => setLangModalOpen(true)}
+            className="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+          >
+            <span className="material-symbols-outlined">translate</span>
+          </button>
 
           <div className="relative">
             <button
@@ -258,7 +518,7 @@ export const AdminConsole: React.FC = () => {
             {notifOpen && (
               <div className="absolute right-0 mt-2 w-72 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl p-3 z-50 space-y-2">
                 <div className="text-xs font-semibold border-b border-outline-variant pb-2">
-                  Oversight Alerts
+                  {t('oversightAlerts')}
                 </div>
                 {auditLogs.slice(0, 3).map((l) => (
                   <div key={l.id} className="text-xs p-2 rounded-lg bg-surface-container-low">
@@ -280,8 +540,12 @@ export const AdminConsole: React.FC = () => {
               />
             </div>
             <div className="hidden lg:block text-left leading-tight">
-              <div className="text-xs font-semibold text-on-surface">A. Sharma</div>
-              <div className="text-[11px] text-on-surface-variant">Chief Administrator</div>
+              <div className="text-xs font-semibold text-on-surface">
+                {authUser?.fullName || 'Administrator'}
+              </div>
+              <div className="text-[11px] text-on-surface-variant">
+                {authUser?.email || 'Verified ADMIN'}
+              </div>
             </div>
           </div>
         </div>
@@ -292,20 +556,14 @@ export const AdminConsole: React.FC = () => {
         {/* SideNav for Desktop */}
         <aside className="hidden md:flex flex-col w-64 bg-surface border-r border-outline-variant p-4 gap-6 shrink-0">
           <div className="space-y-1">
-            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">Overview</div>
+            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">{t('overview')}</div>
             {navOverview.map((item) => {
               const active = adminSection === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => {
-                    if (item.id === 'grievances') {
-                      setPortal('operator');
-                    } else {
-                      setAdminSection(item.id);
-                    }
-                  }}
+                  onClick={() => setAdminSection(item.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors cursor-pointer text-left ${
                     active
                       ? 'bg-secondary-container text-on-secondary-container font-semibold'
@@ -326,7 +584,9 @@ export const AdminConsole: React.FC = () => {
           </div>
 
           <div className="space-y-1">
-            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">Administration</div>
+            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">
+              {t('administration')}
+            </div>
             {navAdmin.map((item) => {
               const active = adminSection === item.id;
               return (
@@ -361,7 +621,15 @@ export const AdminConsole: React.FC = () => {
           </div>
 
           <div className="space-y-1 mt-auto">
-            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">System</div>
+            <div className="px-3 py-1.5 text-[11px] font-medium text-outline">{t('settings')}</div>
+            <button
+              type="button"
+              onClick={() => setLangModalOpen(true)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-on-surface-variant hover:bg-surface-container-high font-medium cursor-pointer text-left"
+            >
+              <span className="material-symbols-outlined text-[20px]">translate</span>
+              <span>{t('language')}</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -371,7 +639,7 @@ export const AdminConsole: React.FC = () => {
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-on-surface-variant hover:bg-surface-container-high font-medium cursor-pointer text-left"
             >
               <span className="material-symbols-outlined text-[20px]">settings</span>
-              <span>SLA Settings</span>
+              <span>{t('slaSettings')}</span>
             </button>
             <button
               type="button"
@@ -379,7 +647,7 @@ export const AdminConsole: React.FC = () => {
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-error hover:bg-error-container/30 font-medium cursor-pointer text-left"
             >
               <span className="material-symbols-outlined text-[20px]">restart_alt</span>
-              <span>Reset Dataset</span>
+              <span>{t('resetDataset')}</span>
             </button>
           </div>
         </aside>
@@ -390,11 +658,9 @@ export const AdminConsole: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm">
             <div>
               <h1 className="font-display text-2xl lg:text-[28px] lg:leading-9 font-bold text-on-surface">
-                Municipal Oversight Console
+                {t('adminHeading')}
               </h1>
-              <p className="text-sm text-on-surface-variant mt-0.5">
-                Real-time municipal performance metrics, workload distribution, and audit verification.
-              </p>
+              <p className="text-sm text-on-surface-variant mt-0.5">{t('adminSubtitle')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-center gap-1.5 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant">
@@ -404,10 +670,10 @@ export const AdminConsole: React.FC = () => {
                   onChange={(e) => setSelectedZone(e.target.value)}
                   className="bg-transparent text-xs font-medium border-none focus:outline-none text-on-surface"
                 >
-                  <option>All Zones (North/South/East)</option>
-                  <option>Zone A - Central Business</option>
-                  <option>Zone B - Residential West</option>
-                  <option>Zone C - Industrial East</option>
+                  <option value="All Zones (North/South/East)">{t('allZones')}</option>
+                  <option value="Zone A - Central Business">Zone A - Central Business</option>
+                  <option value="Zone B - Residential West">Zone B - Residential West</option>
+                  <option value="Zone C - Industrial East">Zone C - Industrial East</option>
                 </select>
               </div>
               <div className="flex items-center gap-1.5 bg-surface-container-low px-3 py-2 rounded-xl border border-outline-variant">
@@ -419,9 +685,9 @@ export const AdminConsole: React.FC = () => {
                   onChange={(e) => setSelectedTimeframe(e.target.value)}
                   className="bg-transparent text-xs font-medium border-none focus:outline-none text-on-surface"
                 >
-                  <option>Last 30 Days</option>
-                  <option>Current Quarter</option>
-                  <option>Year to Date</option>
+                  <option value="Last 30 Days">{t('last30Days')}</option>
+                  <option value="Current Quarter">{t('currentQuarter')}</option>
+                  <option value="Year to Date">{t('yearToDate')}</option>
                 </select>
               </div>
               <button
@@ -430,7 +696,7 @@ export const AdminConsole: React.FC = () => {
                 className="flex items-center gap-1.5 bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-90 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-sm">download</span>
-                <span>Export Report</span>
+                <span>{t('exportReport')}</span>
               </button>
             </div>
           </div>
@@ -439,7 +705,9 @@ export const AdminConsole: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-on-surface-variant">Total Backlog</span>
+                <span className="text-xs font-medium text-on-surface-variant">
+                  {t('totalBacklog')}
+                </span>
                 <span className="p-2 rounded-xl bg-error-container text-on-error-container material-symbols-outlined text-[20px]">
                   pending_actions
                 </span>
@@ -458,7 +726,7 @@ export const AdminConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  Avg. Resolution Time
+                  {t('avgResolutionTime')}
                 </span>
                 <span className="p-2 rounded-xl bg-secondary-container text-on-secondary-container material-symbols-outlined text-[20px]">
                   schedule
@@ -478,7 +746,7 @@ export const AdminConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  SLA Compliance Rate
+                  {t('slaComplianceRate')}
                 </span>
                 <span className="p-2 rounded-xl bg-tertiary-fixed-dim text-on-tertiary-fixed font-semibold material-symbols-outlined text-[20px]">
                   verified
@@ -498,7 +766,7 @@ export const AdminConsole: React.FC = () => {
             <div className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-on-surface-variant">
-                  Active Field Units
+                  {t('activeFieldUnits')}
                 </span>
                 <span className="p-2 rounded-xl bg-surface-container text-on-surface material-symbols-outlined text-[20px]">
                   badge
@@ -516,6 +784,30 @@ export const AdminConsole: React.FC = () => {
             </div>
           </div>
 
+          {/* Embedded Complaint Queue for verified Admins */}
+          {adminSection === 'grievances' && (
+            <div className="rounded-xl border border-outline-variant overflow-hidden bg-surface-container-lowest">
+              <OperatorConsole />
+            </div>
+          )}
+
+          {/* M02 Platform Organizations & Lifecycle Control */}
+          {showOrganizations && (
+            <PlatformTenantsPanel onManageTenant={() => setAdminSection('organization')} />
+          )}
+
+          {/* M02 Tenant Profile & Configuration */}
+          {showOrgSettings && <TenantSettingsPanel />}
+
+          {/* M02 Tenant Memberships */}
+          {showMembers && <TenantMembersPanel />}
+
+          {/* M03 Roles, Permissions & Invitations */}
+          {showRoles && <RbacAccessPanel />}
+
+          {/* Live Registered Citizens Directory (M01 RBAC: ADMIN only) */}
+          {showCitizens && <RegisteredCitizensPanel />}
+
           {/* Analytics & Department Workload Grid */}
           {showAnalytics && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -524,10 +816,10 @@ export const AdminConsole: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
                     <h2 className="font-display text-lg font-semibold text-on-surface">
-                      Department Workload Distribution
+                      {t('deptWorkloadTitle')}
                     </h2>
                     <p className="text-xs text-on-surface-variant">
-                      Active tickets by municipal department and urgency ratio
+                      {t('deptWorkloadSubtitle')}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 p-1 bg-surface-container-low rounded-xl">
@@ -540,7 +832,7 @@ export const AdminConsole: React.FC = () => {
                           : 'text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
-                      By Volume
+                      {t('byVolume')}
                     </button>
                     <button
                       type="button"
@@ -551,7 +843,7 @@ export const AdminConsole: React.FC = () => {
                           : 'text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
-                      By SLA Risk
+                      {t('bySlaRisk')}
                     </button>
                   </div>
                 </div>
@@ -560,7 +852,7 @@ export const AdminConsole: React.FC = () => {
                   {deptWorkload.map((dept) => (
                     <div key={dept.name}>
                       <div className="flex justify-between text-xs font-medium mb-1.5 gap-2">
-                        <span className="text-on-surface">{dept.name}</span>
+                        <span className="text-on-surface">{tDepartment(dept.name)}</span>
                         <span className="font-semibold text-on-surface tabular-nums">
                           {dept.tickets.toLocaleString()} tickets ({dept.share}% · {dept.riskPct}%
                           risk)
@@ -584,11 +876,11 @@ export const AdminConsole: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 bg-primary rounded-sm inline-block" />
-                      <span>On Track</span>
+                      <span>{t('onTrack')}</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 bg-error rounded-sm inline-block" />
-                      <span>SLA Breach Risk</span>
+                      <span>{t('slaBreachRisk')}</span>
                     </span>
                   </div>
                   <button
@@ -596,7 +888,7 @@ export const AdminConsole: React.FC = () => {
                     onClick={() => setPortal('operator')}
                     className="text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Open queue breakdown</span>
+                    <span>{t('openQueueBreakdown')}</span>
                     <span className="material-symbols-outlined text-sm">arrow_forward</span>
                   </button>
                 </div>
@@ -606,7 +898,7 @@ export const AdminConsole: React.FC = () => {
               <div className="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between gap-4">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-on-surface mb-1">
-                    Quick Administrative Actions
+                    {t('quickAdminActions')}
                   </h2>
                   <p className="text-xs text-on-surface-variant mb-4">
                     Execute rapid role escalations and broadcast alerts.
@@ -621,7 +913,7 @@ export const AdminConsole: React.FC = () => {
                         <span className="material-symbols-outlined text-primary">person_add</span>
                         <div>
                           <div className="text-xs font-semibold text-on-surface">
-                            Provision Staff Account
+                            {t('provisionStaff')}
                           </div>
                           <div className="text-[11px] text-on-surface-variant">
                             Add zone inspector or operator
@@ -642,7 +934,7 @@ export const AdminConsole: React.FC = () => {
                         <span className="material-symbols-outlined text-primary">campaign</span>
                         <div>
                           <div className="text-xs font-semibold text-on-surface">
-                            Broadcast Emergency Notice
+                            {t('broadcastNotice')}
                           </div>
                           <div className="text-[11px] text-on-surface-variant">
                             Push warning to citizen portal
@@ -666,7 +958,7 @@ export const AdminConsole: React.FC = () => {
                         <span className="material-symbols-outlined text-primary">rule</span>
                         <div>
                           <div className="text-xs font-semibold text-on-surface">
-                            Configure SLA Thresholds
+                            {t('configureSla')}
                           </div>
                           <div className="text-[11px] text-on-surface-variant">
                             Adjust category resolution times
@@ -685,7 +977,7 @@ export const AdminConsole: React.FC = () => {
                     <span className="material-symbols-outlined text-tertiary-fixed">shield</span>
                     <div>
                       <div className="text-xs font-bold text-inverse-primary">
-                        Security Integrity
+                        {t('securityIntegrity')}
                       </div>
                       <div className="text-[11px] text-outline-variant">
                         Role audit trail active
@@ -963,7 +1255,7 @@ export const AdminConsole: React.FC = () => {
                   onClick={handleDownloadAuditDump}
                   className="text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <span>Download full secure audit dump</span>
+                  <span>{t('downloadAuditDump')}</span>
                   <span className="material-symbols-outlined text-sm">open_in_new</span>
                 </button>
               </div>
@@ -976,9 +1268,11 @@ export const AdminConsole: React.FC = () => {
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex justify-around items-center px-2 py-1.5 bg-surface-container-lowest border-t border-outline-variant shadow-lg">
         {(
           [
-            { id: 'dashboard', label: 'Overview', icon: 'dashboard' },
-            { id: 'staff', label: 'Staff', icon: 'group' },
-            { id: 'audit', label: 'Audit', icon: 'security' },
+            { id: 'dashboard', label: t('overview'), icon: 'dashboard' },
+            { id: 'organizations', label: t('organizations'), icon: 'location_city' },
+            { id: 'roles', label: t('rolesAccess'), icon: 'admin_panel_settings' },
+            { id: 'citizens', label: t('registeredCitizens'), icon: 'groups' },
+            { id: 'audit', label: t('auditLogs'), icon: 'security' },
           ] as const
         ).map((item) => {
           const active = adminSection === item.id;
@@ -1351,6 +1645,79 @@ export const AdminConsole: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Language Settings Modal */}
+      {langModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-language-title"
+        >
+          <div className="bg-surface-container-lowest w-full max-w-lg rounded-2xl p-6 border border-outline-variant shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 id="admin-language-title" className="text-lg font-display font-semibold">
+                  {t('chooseLanguage')}
+                </h3>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  {languages.length} {t('languagesAvailable')}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={t('close')}
+                onClick={() => setLangModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
+              {languages.map((lang) => {
+                const active = language === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => {
+                      setLanguage(lang.code as LanguageCode);
+                      pushToast(
+                        t('language'),
+                        `${t('languageSaved')} (${lang.nativeLabel})`,
+                        'success'
+                      );
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                      active
+                        ? 'bg-secondary-container border-primary text-on-secondary-container shadow-xs'
+                        : 'bg-surface-container-low border-outline-variant hover:bg-surface-container-high text-on-surface'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold truncate">{lang.nativeLabel}</div>
+                      <div className="text-[11px] opacity-75 truncate">{lang.label}</div>
+                    </div>
+                    {active && (
+                      <span className="material-symbols-outlined text-primary text-lg shrink-0">
+                        check_circle
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setLangModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold cursor-pointer"
+              >
+                {t('close')}
+              </button>
+            </div>
           </div>
         </div>
       )}

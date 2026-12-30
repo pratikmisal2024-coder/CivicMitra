@@ -3,35 +3,22 @@
 ## Current State
 
 - Backend foundation status: Implemented (`backend/`)
-- Current implementation phase: Authentication, Citizen Registration, RBAC & Protected Routing implemented (frontend + backend + SQL migration)
+- Current implementation phase: All four modules complete — M01 (Auth/RBAC), M02 (Tenants), M03 (Roles/Permissions), M04 (Complaints & Operations)
 - Selected backend stack: Node.js (`>=20`), TypeScript (`strict`, `NodeNext` ESM), Express 4, `dotenv`, `tsx`, `node:test`, PostgreSQL target (`pg` optional dependency)
 
 ## Completed
 
 - Backend foundation (`config`, `common`, `database`, `middleware`, `routes`, `app.ts`, `server.ts`, foundation tests)
-- PostgreSQL auth migration (`backend/src/database/migrations/001_auth_and_users.sql`): `users`, `sessions`, `password_reset_tokens`, `auth_audit_logs`
-- Secure auth & RBAC module (`backend/src/modules/auth/`):
-  - Salted `scrypt` password hashing with `timingSafeEqual`
-  - Opaque DB-backed sessions hashed with SHA-256 (`HttpOnly`, `SameSite=Lax`, `Secure`-in-prod cookie + Bearer support)
-  - Sliding-window rate limiting on login, registration, and password reset endpoints
-  - Parameterized PostgreSQL repository (no SQL injection)
-  - Server-enforced RBAC middleware (`requireAuth`, `requireRole`)
-  - Forgot-password & single-use reset-token flow (revokes all sessions on reset)
-  - Endpoints: `/auth/admin/login`, `/auth/citizen/register`, `/auth/citizen/login`, `/auth/logout`, `/auth/me`, `/auth/forgot-password`, `/auth/reset-password`, `/citizen/profile`, `/admin/citizens`, `/admin/citizens/:id/status`, `/admin/audit-logs`
-  - NO public admin registration endpoint; secure CLI script (`npm run admin:create`) added at `backend/src/scripts/createAdmin.ts`
-- Auth & RBAC integration test suite (`backend/tests/auth/auth.test.ts`)
-- Frontend real auth integration & History API router (`src/lib/router.ts`, `src/services/authApi.ts`, `src/context/AuthContext.tsx`)
-- Dedicated auth pages & guards:
-  - `/admin/login` (`AdminLoginPage.tsx`)
-  - `/admin/dashboard` (`ProtectedRoute(['ADMIN'])` → `AdminConsole` + live `RegisteredCitizensPanel` + embedded complaint queue)
-  - `/citizen/register` (`CitizenRegisterPage.tsx` with Indian mobile check, password strength meter, Terms checkbox)
-  - `/citizen/login` (`CitizenLoginPage.tsx` supporting email or mobile login)
-  - `/citizen/dashboard` (`ProtectedRoute(['CITIZEN'])` → `ResidentShell` with editable authenticated profile)
-- Vite dev proxy (`/api` → `http://127.0.0.1:4000`) in `vite.config.ts`
+- **M01 — Authentication & Identity** (`001_auth_and_users.sql`, `backend/src/modules/auth/`, `src/components/auth/`, `AuthContext.tsx`, `authApi.ts`)
+- **M02 — Tenant / Organization Management** (`002_tenants_and_memberships.sql`, `tenantContext.ts`, `backend/src/modules/tenants/`, `src/components/tenants/`, `TenantContext.tsx`, `tenantApi.ts`)
+- **M03 — User, Role & Permission Management** (`003_roles_permissions_and_rbac.sql`, `backend/src/modules/rbac/`, `backend/tests/rbac/rbac.test.ts`, `src/services/rbacApi.ts`, `RbacAccessPanel.tsx`, `AcceptInvitePage.tsx`)
+- **M04 — Complaints, Grievances & Operations** (`004_complaints_and_operations.sql`, `backend/src/modules/complaints/`, `backend/tests/complaints/complaints.test.ts`, `src/services/civicApi.ts`; `getTenantId` hardened with UUID validation and `400 BadRequestError`)
+- Full frontend integration restored in `src/App.tsx`, `AdminConsole.tsx`, `ResidentShell.tsx`, `src/types/civic.ts`, `tsconfig.json`, and `vite.config.ts` (`import.meta.dirname` + `/api` proxy)
+- Updated `README.md`, `docs/API_CONTRACT.md`, `docs/DATABASE.md`, `docs/TODO.md`
 
 ## In Progress
 
-- None for code implementation; live PostgreSQL migration, `pg` install, and SMTP email delivery remain environment setup items
+- None for code implementation; live PostgreSQL setup (`pg` install + migrations `001`–`004` + `admin:create`) and SMTP/SMS delivery remain deployment items
 
 ## Important Decisions
 
@@ -55,14 +42,14 @@
 
 - `backend`: `npm.cmd run typecheck` passed (0 errors)
 - `backend`: `npm.cmd run build` passed (0 errors)
-- `backend`: `npm.cmd test` passed (19/19 tests across 4 suites: auth/RBAC, foundation app, config, database)
+- `backend`: `npm.cmd test` passed (57/57 tests across 7 suites: foundation, config, database, M01 auth, M02 tenants, M03 rbac, M04 complaints)
 - `frontend`: `npm.cmd run lint` (`tsc --noEmit`) passed (0 errors)
-- `frontend`: `npm.cmd run build` (`vite build`) passed in 1.11s
+- `frontend`: `npm.cmd run build` (`vite build`) passed (44 modules, 603ms, 0 warnings)
 
 ## Next Actions
 
 - Run `npm.cmd run typecheck`, `npm.cmd run build`, and `npm.cmd test` inside `backend/` (and `npm.cmd run lint` at repo root)
-- Begin individual module implementation only when explicitly requested (recommended first module: **Auth & Users** to connect `LoginPage.tsx`)
+- All modules implemented; next steps are environment provisioning (PostgreSQL, SMTP)
 
 ## Important Files
 

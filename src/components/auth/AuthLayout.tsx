@@ -1,4 +1,5 @@
 import React from 'react';
+import { LanguageCode, useLanguage } from '../../context/LanguageContext';
 
 interface AuthLayoutProps {
   badgeLabel: string;
@@ -22,6 +23,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   children,
 }) => {
   const isAdmin = variant === 'admin';
+  const { language, setLanguage, languages, t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row">
@@ -31,15 +33,33 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           isAdmin ? 'bg-[#0b1220]' : 'bg-primary-container'
         } text-on-primary p-8 lg:p-12 flex flex-col justify-between gap-10`}
       >
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-tertiary-fixed">account_balance</span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-tertiary-fixed">account_balance</span>
+            </div>
+            <div>
+              <h1 className="font-display font-bold text-lg text-white leading-tight">CivicMitra</h1>
+              <p className="text-xs text-inverse-primary">{t('appTagline')}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-display font-bold text-lg text-white leading-tight">CivicMitra</h1>
-            <p className="text-xs text-inverse-primary">
-              Municipal Grievance &amp; Public Oversight Platform
-            </p>
+
+          <div className="flex items-center gap-1 bg-white/10 border border-white/20 rounded-lg px-2 py-1 shrink-0">
+            <span className="material-symbols-outlined text-[14px] text-inverse-primary">
+              translate
+            </span>
+            <select
+              aria-label={t('language')}
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+              className="bg-transparent text-white text-xs font-medium focus:outline-none cursor-pointer max-w-[105px]"
+            >
+              {languages.map((lang) => (
+                <option key={lang.code} value={lang.code} className="text-slate-900 bg-white">
+                  {lang.nativeLabel}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

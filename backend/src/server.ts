@@ -1,44 +1,9 @@
 import http from 'node:http';
-import { createApp } from './app.js';
-import { createLogger } from './common/logger.js';
-import { ConfigValidationError, getConfig } from './config/env.js';
-import { createDatabaseManager } from './database/index.js';
-import {
-  createAuthRouteModules,
-  createAuthService,
-  createPostgresAuthRepository,
-} from './modules/auth/index.js';
+import { ConfigValidationError } from './config/env.js';
+import { createBackendRuntime } from './runtime.js';
 
 async function startServer(): Promise<void> {
-  const config = getConfig();
-  const logger = createLogger({
-    level: config.logLevel,
-    service: config.appName,
-    pretty: config.nodeEnv === 'development',
-  });
-
-  const database = createDatabaseManager({
-    config: config.database,
-    logger,
-  });
-
-  const authRepository = createPostgresAuthRepository(database);
-  const authService = createAuthService({
-    repository: authRepository,
-    authConfig: config.auth,
-    logger,
-  });
-  const authModules = createAuthRouteModules({
-    authService,
-    authConfig: config.auth,
-  });
-
-  const { app } = createApp({
-    config,
-    logger,
-    database,
-    modules: authModules,
-  });
+  const { app, config, logger, database } = createBackendRuntime();
 
   // Attempt database initialization (reports status without faking connectivity)
   const dbStatus = await database.initialize();

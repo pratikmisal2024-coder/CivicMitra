@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { ApiClientError, authApi } from '../../services/authApi';
 
 interface ForgotPasswordDialogProps {
@@ -12,6 +13,7 @@ export const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({
   onClose,
   defaultEmail = '',
 }) => {
+  const { t } = useLanguage();
   const [step, setStep] = useState<'request' | 'reset'>('request');
   const [email, setEmail] = useState(defaultEmail);
   const [token, setToken] = useState('');
@@ -107,12 +109,10 @@ export const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({
               id="forgot-password-title"
               className="font-display font-bold text-lg text-on-surface"
             >
-              {step === 'request' ? 'Reset your password' : 'Set a new password'}
+              {step === 'request' ? t('resetPasswordTitle') : t('confirmPassword')}
             </h3>
             <p className="text-xs text-on-surface-variant mt-1">
-              {step === 'request'
-                ? 'Enter your account email to generate a time-limited reset token.'
-                : 'Enter the reset token and choose a strong new password.'}
+              {t('resetPasswordSubtitle')}
             </p>
           </div>
           <button
@@ -176,14 +176,14 @@ export const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({
                   onClick={handleClose}
                   className="px-3.5 py-2 rounded-xl border border-outline-variant text-xs font-medium hover:bg-surface-container-low cursor-pointer"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-semibold hover:bg-primary disabled:opacity-60 cursor-pointer"
                 >
-                  {submitting ? 'Submitting...' : 'Request Reset'}
+                  {submitting ? t('saving') : t('requestReset')}
                 </button>
               </div>
             </div>

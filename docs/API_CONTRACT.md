@@ -86,6 +86,48 @@ All session-protected endpoints accept the `HttpOnly` `cm_session` cookie (prefe
 
 > No public Admin registration endpoint exists. Provision admins via `npm run admin:create`.
 
+## Module 2 (M02) — Tenant / Organization Management Endpoints
+
+Tenant-scoped routes resolve the active organization strictly from the `X-Tenant-Id` header or verified active membership (never from request body fields) and enforce `tenants.status === 'ACTIVE'`.
+
+### Public & Authenticated Discovery
+- `GET /api/v1/public/tenants` — Lists `ACTIVE` tenants with `allow_public_registration = true`.
+- `GET /api/v1/me/tenants` — Lists the authenticated user's authorized tenant memberships and statuses.
+
+### Platform Admin Endpoints (`requireRole('ADMIN')`)
+- `POST /api/v1/platform/tenants` — Creates tenant + default `tenant_configurations` row atomically (`409` on duplicate `slug`/`code`).
+- `GET /api/v1/platform/tenants` — Paginated directory (`search`, `status`, `type`, `page`, `pageSize`).
+- `GET /api/v1/platform/tenants/:id` — Full tenant profile, configuration, and membership count.
+- `PATCH /api/v1/platform/tenants/:id/status` — Transitions status (`ACTIVE`, `SUSPENDED`, `INACTIVE`); mandatory `reason` (10–500 chars) on suspend/deactivate.
+
+### Tenant-Scoped Endpoints (`resolveTenantContext`)
+- `GET /api/v1/tenants/current` — Active tenant summary, configuration, and caller's effective role.
+- `PATCH /api/v1/tenants/current/profile` (`TENANT_ADMIN`) — Updates mutable profile fields (rejects immutable `slug`, `code`, `status`).
+- `PATCH /api/v1/tenants/current/config` (`TENANT_ADMIN`) — Updates timezone, locale, prefix, public registration toggle, branding/settings (requires matching `configVersion`, else `409 CONFIG_VERSION_CONFLICT`).
+- `GET /api/v1/tenants/current/memberships` (`TENANT_ADMIN` / `SUPERVISOR`) — Paginated tenant memberships.
+- `POST /api/v1/tenants/current/memberships` (`TENANT_ADMIN`) — Associates a registered user by `email` or `userId`.
+- `PATCH /api/v1/tenants/current/memberships/:mid` (`TENANT_ADMIN`) — Updates role or status (protects last active `TENANT_ADMIN` with `409 LAST_TENANT_ADMIN`).
+- `GET /api/v1/tenants/current/audit-logs` (`TENANT_ADMIN`) — Tenant-scoped append-only audit log history.
+
+## Module 3 (M03) — User, Role & Permission Management Endpoints
+
+- `POST /api/v1/invitations/accept` — Accepts a single-use SHA-256 hashed invitation token (links existing user or creates credentials)
+- `GET /api/v1/platform/permissions` (`platform operator`) — Lists the 15 seeded platform/tenant permissions
+- `GET /api/v1/tenants/current/me/permissions` — Caller's effective union of roles, permissions, and department scopes
+- `GET /api/v1/tenants/current/invitations`, `POST /api/v1/tenants/current/invitations`, `DELETE /api/v1/tenants/current/invitations/:id` (`users:invite`)
+- `GET /api/v1/tenants/current/users` (`users:read`), `PATCH /api/v1/tenants/current/users/:mid/status` (`users:status:manage`), `PATCH /api/v1/tenants/current/users/:mid/roles` (`roles:assign`)
+- `GET /api/v1/tenants/current/roles` (`roles:read`), `POST /api/v1/tenants/current/roles`, `PATCH /api/v1/tenants/current/roles/:roleId` (`roles:manage`)
+- `GET /api/v1/tenants/current/rbac/audit-logs` (`audit:read`)
+
+## Module 4 (M04) — Complaints, Grievances & Operations Endpoints
+
+Requires `X-Tenant-Id` (validated UUID).
+- `GET /api/v1/categories` — Active categories for tenant
+- `POST /api/v1/complaints`, `GET /api/v1/complaints/mine`, `GET /api/v1/complaints/:id`, `POST /api/v1/complaints/:id/clarification-response`, `POST /api/v1/complaints/:id/close` (`CITIZEN` / owner)
+- `GET /api/v1/operator/complaints`, `POST /api/v1/operator/complaints`, `PATCH /api/v1/operator/complaints/:id/assign`, `PATCH /api/v1/operator/complaints/:id/status`, `POST /api/v1/operator/complaints/:id/clarify`, `GET /api/v1/operator/staff` (`ADMIN`/`OPERATOR`)
+- `GET /api/v1/notices` (authenticated)
+- `POST /api/v1/admin/categories`, `PATCH /api/v1/admin/categories/:id`, `POST /api/v1/admin/staff`, `PATCH /api/v1/admin/staff/:id`, `POST /api/v1/admin/notices`, `PATCH /api/v1/admin/notices/:id/dismiss`, `GET /api/v1/admin/sla-thresholds`, `PUT /api/v1/admin/sla-thresholds`, `GET /api/v1/admin/analytics` (`ADMIN`)
+
 ## Future Module Route Registration
 
 Each future module exports a `RouteModule` (`{ basePath, router }`) registered through `registerRoutes()` under `/api/v1`. Complaints, file storage, and notifications APIs remain pending.
