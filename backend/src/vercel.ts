@@ -1,39 +1,53 @@
-import express from 'express';
+import express, { type Express } from 'express';
 import { createBackendRuntime } from './runtime.js';
 
-const { app, database } = createBackendRuntime();
+let runtimeApp: Express | null = null;
+let runtimeDatabase: ReturnType<typeof createBackendRuntime>['database'] | null = null;
+let dbInitPromise: Promise<void> | null = null;
 
-let initPromise: Promise<void> | null = null;
+function getOrCreateRuntime() {
+  if (!runtimeApp || !runtimeDatabase) {
+    const runtime = createBackendRuntime();
+    runtimeApp = runtime.app;
+    runtimeDatabase = runtime.database;
+  }
+  return { app: runtimeApp, database: runtimeDatabase };
+}
 
-async function ensureDatabaseReady(): Promise<void> {
+async function ensureDatabaseReady(
+  database: ReturnType<typeof createBackendRuntime>['database']
+): Promise<void> {
   const status = database.getStatus().status;
   if (status === 'connected' || status === 'not_configured') {
     return;
   }
 
-  if (!initPromise) {
-    initPromise = database
+  if (!dbInitPromise) {
+    dbInitPromise = database
       .initialize()
       .then(() => undefined)
       .finally(() => {
-        initPromise = null;
+        dbInitPromise = null;
       });
   }
 
-  await initPromise;
+  await dbInitPromise;
 }
 
 const vercelApp = express();
 vercelApp.disable('x-powered-by');
 vercelApp.set('trust proxy', 1);
 
-vercelApp.use((_req, _res, next) => {
-  ensureDatabaseReady().then(
-    () => next(),
-    (error) => next(error)
-  );
+vercelApp.use((req, res, next) => {
+  try {
+    const { app, database } = getOrCreateRuntime();
+    ensureDatabaseReady(database).then(
+      () => app(req, res, next),
+      (error) => next(error)
+    );
+  } catch (error) {
+    next(error);
+  }
 });
-
-vercelApp.use(app);
 
 export default vercelApp;

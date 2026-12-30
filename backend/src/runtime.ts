@@ -1,4 +1,4 @@
-import { createApp, type ApplicationContext } from './app.js';
+import { createApp, type ApplicationContext } from './createApp.js';
 import { createLogger } from './common/logger.js';
 import { getConfig } from './config/env.js';
 import { createDatabaseManager } from './database/index.js';

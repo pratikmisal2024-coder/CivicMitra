@@ -12,8 +12,7 @@ import type {
 export type PgModuleLoader = () => Promise<PgModuleLike>;
 
 const defaultPgLoader: PgModuleLoader = async () => {
-  const moduleName = 'pg';
-  const loaded = (await import(moduleName)) as { default?: PgModuleLike } & Partial<PgModuleLike>;
+  const loaded = (await import('pg')) as { default?: PgModuleLike } & Partial<PgModuleLike>;
   const Pool = loaded.Pool ?? loaded.default?.Pool;
   if (!Pool) {
     throw new Error('The installed "pg" package does not export a Pool constructor.');
