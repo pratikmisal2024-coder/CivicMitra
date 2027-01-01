@@ -44,6 +44,9 @@ export function createApp(options: CreateAppOptions): ApplicationContext {
 
   const app = express();
   app.disable('x-powered-by');
+  if (config.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
 
   // Shared infrastructure middleware
   app.use(requestIdMiddleware);

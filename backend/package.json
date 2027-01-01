@@ -10,11 +10,12 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"import('node:fs').then(fs => fs.cpSync('src/database/migrations', 'dist/database/migrations', { recursive: true }))\"",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/foundation/*.test.ts tests/auth/*.test.ts tests/tenants/*.test.ts tests/rbac/*.test.ts tests/complaints/*.test.ts",
     "test:watch": "tsx --test --watch tests/foundation/*.test.ts tests/auth/*.test.ts tests/tenants/*.test.ts tests/rbac/*.test.ts tests/complaints/*.test.ts",
     "db:migrate": "tsx src/database/migrate.ts",
+    "db:migrate:prod": "node dist/database/migrate.js",
     "admin:create": "tsx src/scripts/createAdmin.ts",
     "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
   },

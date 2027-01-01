@@ -1,4 +1,11 @@
 import type { Request, Response } from 'express';
+import type { CookieSameSite } from '../../config/env.js';
+
+function formatSameSite(value: CookieSameSite | undefined): string {
+  if (value === 'none') return 'None';
+  if (value === 'strict') return 'Strict';
+  return 'Lax';
+}
 
 export function parseCookies(cookieHeader: string | undefined): Record<string, string> {
   const cookies: Record<string, string> = {};
@@ -42,6 +49,7 @@ export function setSessionCookie(
     token: string;
     expiresAt: Date;
     secure: boolean;
+    sameSite?: CookieSameSite;
   }
 ): void {
   const maxAgeSeconds = Math.max(0, Math.floor((options.expiresAt.getTime() - Date.now()) / 1000));
@@ -49,7 +57,7 @@ export function setSessionCookie(
     `${options.cookieName}=${encodeURIComponent(options.token)}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${formatSameSite(options.sameSite)}`,
     `Max-Age=${maxAgeSeconds}`,
     `Expires=${options.expiresAt.toUTCString()}`,
   ];
@@ -61,13 +69,13 @@ export function setSessionCookie(
 
 export function clearSessionCookie(
   res: Response,
-  options: { cookieName: string; secure: boolean }
+  options: { cookieName: string; secure: boolean; sameSite?: CookieSameSite }
 ): void {
   const parts = [
     `${options.cookieName}=`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${formatSameSite(options.sameSite)}`,
     'Max-Age=0',
     'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
   ];

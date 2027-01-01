@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 
 export type NodeEnv = 'development' | 'test' | 'production';
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';
+export type CookieSameSite = 'lax' | 'strict' | 'none';
 
 export interface AppConfig {
   nodeEnv: NodeEnv;
@@ -25,6 +26,7 @@ export interface AppConfig {
     rememberMeTtlDays: number;
     passwordResetTtlMinutes: number;
     cookieSecure: boolean;
+    cookieSameSite: CookieSameSite;
     rateLimitWindowMs: number;
     rateLimitMaxAttempts: number;
     exposeResetTokenInDev: boolean;
@@ -43,6 +45,7 @@ export class ConfigValidationError extends Error {
 
 const VALID_NODE_ENVS: readonly NodeEnv[] = ['development', 'test', 'production'];
 const VALID_LOG_LEVELS: readonly LogLevel[] = ['debug', 'info', 'warn', 'error', 'silent'];
+const VALID_SAME_SITE: readonly CookieSameSite[] = ['lax', 'strict', 'none'];
 
 function parsePositiveInt(
   raw: string | undefined,
@@ -154,12 +157,13 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const apiPrefix = normalizeApiPrefix(env.API_PREFIX, issues);
   const appName = (env.APP_NAME ?? 'civicmitra-backend').trim() || 'civicmitra-backend';
-  const host = (env.HOST ?? '127.0.0.1').trim() || '127.0.0.1';
+  const defaultHost = rawNodeEnv === 'production' || env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1';
+  const host = (env.HOST ?? defaultHost).trim() || defaultHost;
 
   const rawOrigins = env.CORS_ALLOWED_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000';
   const corsAllowedOrigins = rawOrigins
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin.length > 0);
 
   const databaseUrlRaw = rawNodeEnv === 'test' ? env.TEST_DATABASE_URL || env.DATABASE_URL : env.DATABASE_URL;
@@ -202,6 +206,14 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     'SESSION_COOKIE_SECURE',
     issues
   );
+  const rawSameSite = (env.SESSION_COOKIE_SAME_SITE ?? 'lax').trim().toLowerCase() as CookieSameSite;
+  if (!VALID_SAME_SITE.includes(rawSameSite)) {
+    issues.push(
+      `SESSION_COOKIE_SAME_SITE must be one of ${VALID_SAME_SITE.join(', ')} (received "${rawSameSite}")`
+    );
+  } else if (rawSameSite === 'none' && !cookieSecure) {
+    issues.push('SESSION_COOKIE_SAME_SITE="none" requires SESSION_COOKIE_SECURE=true');
+  }
   const rateLimitWindowMs = parsePositiveInt(
     env.AUTH_RATE_LIMIT_WINDOW_MS,
     15 * 60 * 1000,
@@ -245,6 +257,7 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       rememberMeTtlDays,
       passwordResetTtlMinutes,
       cookieSecure,
+      cookieSameSite: rawSameSite,
       rateLimitWindowMs,
       rateLimitMaxAttempts,
       exposeResetTokenInDev,

@@ -69,6 +69,7 @@ export function createAuthRouteModules(options: {
         token: result.sessionToken,
         expiresAt: result.expiresAt,
         secure: authConfig.cookieSecure,
+        sameSite: authConfig.cookieSameSite,
       });
 
       sendSuccess(
@@ -114,6 +115,7 @@ export function createAuthRouteModules(options: {
         token: result.sessionToken,
         expiresAt: result.expiresAt,
         secure: authConfig.cookieSecure,
+        sameSite: authConfig.cookieSameSite,
       });
 
       sendSuccess(
@@ -142,6 +144,7 @@ export function createAuthRouteModules(options: {
       clearSessionCookie(res, {
         cookieName: authConfig.sessionCookieName,
         secure: authConfig.cookieSecure,
+        sameSite: authConfig.cookieSameSite,
       });
 
       sendSuccess(res, { message: 'Signed out successfully.' }, 200, req.requestId);
@@ -197,6 +200,7 @@ export function createAuthRouteModules(options: {
       clearSessionCookie(res, {
         cookieName: authConfig.sessionCookieName,
         secure: authConfig.cookieSecure,
+        sameSite: authConfig.cookieSameSite,
       });
 
       sendSuccess(
